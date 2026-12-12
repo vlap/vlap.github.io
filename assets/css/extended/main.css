@@ -2960,3 +2960,22 @@ h1, h2, h3, .post-title, .pub-card-title {
 }
 
 
+
+/* Chronicle entry pages */
+.chronicle-entry-meta,
+.chronicle-entry-event {
+    color: var(--secondary);
+    font-size: 0.9rem;
+}
+
+.chronicle-story dt {
+    font-weight: 700;
+    color: var(--accent-pine);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.chronicle-story dd {
+    margin: 0 0 1rem;
+}

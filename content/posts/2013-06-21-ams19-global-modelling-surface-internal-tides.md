@@ -3,7 +3,6 @@ title: "Global modelling of surface and internal tides"
 date: 2013-06-21T11:30:00-04:00
 draft: false
 type: "posts"
-kinds: ["talk"]
 event: "19th Conference on Atmospheric and Oceanic Fluid Dynamics of the AMS"
 year: 2013
 location: "Rhode Island"

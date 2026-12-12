@@ -1,0 +1,38 @@
+{{- define "main" }}
+{{- $e := .Params.entry }}
+{{- $essay := false }}
+{{- if and (eq $e.kind "talk") $e.event }}
+  {{- $year := int (substr $e.date 0 4) }}
+  {{- range where site.RegularPages "Section" "posts" }}
+    {{- if and (eq (string .Params.event) (string $e.event)) (eq (int .Params.year) $year) }}{{ $essay = . }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- $links := $e.links | default dict }}
+<article class="post-single chronicle-entry">
+  <header class="post-header">
+    <p class="chronicle-entry-meta">
+      <time datetime="{{ $e.date }}">{{ $e.date }}</time> ·
+      <a class="kind-badge" href="{{ printf "/kinds/%s/" (urlize $e.kind) | relLangURL }}">{{ $e.kind }}</a> ·
+      <a href="{{ printf "/rows/%s/" (urlize $e.row) | relLangURL }}">{{ $e.row }}</a>
+    </p>
+    <h1 class="post-title">{{ .Title }}</h1>
+    {{- with $e.event }}<p class="chronicle-entry-event">{{ . }}{{ with $e.location }} · {{ . }}{{ end }}</p>{{ end }}
+  </header>
+  {{- with $e.story }}
+  <dl class="chronicle-story">
+    {{- with .noticed }}<dt>Noticed</dt><dd>{{ . }}</dd>{{ end }}
+    {{- with .others }}<dt>Others thought</dt><dd>{{ . }}</dd>{{ end }}
+    {{- with .did }}<dt>Did</dt><dd>{{ . }}</dd>{{ end }}
+    {{- with .changed }}<dt>Changed</dt><dd>{{ . }}</dd>{{ end }}
+  </dl>
+  {{- end }}
+  <div class="action-pill-row">
+    {{- with $essay }}<a class="action-pill action-pill--primary" href="{{ .RelPermalink }}">Talk page &rarr;</a>{{ end }}
+    {{- with $links.url }}<a class="action-pill" href="{{ . }}">Link &#8599;</a>{{ end }}
+    {{- with $links.doi }}<a class="action-pill" href="https://doi.org/{{ . }}" rel="noopener">DOI &#8599;</a>{{ end }}
+    {{- with $links.repo }}<a class="action-pill" href="{{ . }}" rel="noopener">Code &#8599;</a>{{ end }}
+    {{- with $links.slides }}<a class="action-pill" href="{{ . }}" rel="noopener">Slides &#8599;</a>{{ end }}
+  </div>
+  <p><a class="view-all-link" href="{{ "/chronicle/" | relLangURL }}">&larr; Chronicle</a></p>
+</article>
+{{- end }}

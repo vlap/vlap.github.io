@@ -3,7 +3,6 @@ title: "Flowers: Multihead Coordinate Warps as a Neural Fluid Solver"
 date: 2026-06-15T14:00:00+02:00
 draft: false
 type: "posts"
-kinds: ["note"]
 math: true
 summary: "Why Till Muser's Flowers architecture (arXiv:2603.04430) caught my attention: learned coordinate warps mirror semi-Lagrangian advection at linear cost without FNO Gibbs ringing or quadratic attention."
 tags: ["Flowers", "Neural Operators", "HPC"]

@@ -8,7 +8,7 @@
 {{- $talkPages := slice -}}
 {{- if eq $file "presentations" -}}
   {{- range where site.RegularPages "Section" "posts" -}}
-    {{- if and (in (or .Params.kinds slice) "talk") .Params.event .Params.year -}}
+    {{- if and .Params.event .Params.year -}}
       {{- $talkPages = $talkPages | append . -}}
     {{- end -}}
   {{- end -}}

@@ -343,7 +343,6 @@ def test_r3_images_dimensions_and_lcp_priority(built_site: Path) -> None:
 
     for rel in (
         "posts/index.html",
-        "kinds/note/index.html",
         "posts/2026-06-15-neural-surrogates-shallow-water-equations/index.html",
     ):
         soup = BeautifulSoup((built_site / rel).read_text(encoding="utf-8"), "lxml")
@@ -509,6 +508,7 @@ def test_hugo_toml_nav_social_and_post_chrome(
         "tag": "tags",
         "category": "categories",
         "kind": "kinds",
+        "row": "rows",
     }, f"Unexpected [taxonomies] in hugo.toml: {cfg.get('taxonomies')}"
     assert cfg.get("outputs", {}).get("home") == ["HTML", "RSS"], (
         f"Expected outputs.home == ['HTML', 'RSS'], got {cfg.get('outputs')}"
@@ -1344,10 +1344,8 @@ def test_step2_drafts_kinds_and_backfilled_talks(built_site: Path) -> None:
     kept_slug = "2026-06-15-neural-surrogates-shallow-water-equations"
     kept_fm, _ = _parse_front_matter(posts_dir / f"{kept_slug}.md")
     assert kept_fm.get("draft") is False
-    assert kept_fm.get("kinds") == ["note"], f"Expected kinds: ['note'] on {kept_slug}, got {kept_fm.get('kinds')}"
+    assert "kinds" not in kept_fm, f"Essay {kept_slug} must not carry kinds"
     assert (built_site / "posts" / kept_slug / "index.html").is_file()
-    note_html = (built_site / "kinds" / "note" / "index.html").read_text(encoding="utf-8")
-    assert kept_slug in note_html, f"{kept_slug} missing from /kinds/note/"
 
     slides_dir = REPO_ROOT / "static" / "slides"
     assert not slides_dir.exists() or not any(slides_dir.iterdir()), (
@@ -1365,13 +1363,12 @@ def test_step2_drafts_kinds_and_backfilled_talks(built_site: Path) -> None:
             2013,
         ),
     ]
-    talk_index_html = (built_site / "kinds" / "talk" / "index.html").read_text(encoding="utf-8")
     for slug, expected_event, expected_year in talk_specs:
         md_path = posts_dir / f"{slug}.md"
         assert md_path.is_file(), f"Missing backfilled talk file: {md_path}"
         fm, body = _parse_front_matter(md_path)
         assert fm.get("draft") is False, f"Expected draft: false in {md_path.name}"
-        assert fm.get("kinds") == ["talk"], f"Expected kinds: ['talk'] in {md_path.name}"
+        assert "kinds" not in fm, f"Essay {md_path.name} must not carry kinds"
         assert fm.get("event") == expected_event
         assert fm.get("year") == expected_year
         assert (fm.get("event"), fm.get("year")) in pres_pairs, (
@@ -1380,7 +1377,6 @@ def test_step2_drafts_kinds_and_backfilled_talks(built_site: Path) -> None:
         assert "\n> " in body or body.lstrip().startswith("> "), f"Expected quoted abstract in {md_path.name}"
         assert "From the official" in body, f"Expected abstract attribution in {md_path.name}"
 
-        assert slug in talk_index_html, f"{slug} missing from /kinds/talk/"
         built_talk = built_site / "posts" / slug / "index.html"
         assert built_talk.is_file(), f"Missing built talk page: {built_talk}"
         talk_soup = BeautifulSoup(built_talk.read_text(encoding="utf-8"), "lxml")
@@ -1471,9 +1467,6 @@ def test_m3_home_audience_links_and_log_threshold(built_site: Path) -> None:
     rows = home_posts.select(".log-rows .log-row")
     assert 2 <= len(rows) <= 3, f"Expected 2..3 monograph rows in Latest from the Log, got {len(rows)}"
     for row in rows:
-        badges = row.select(".kind-badge")
-        assert badges, "Expected kind badge on Home Log row"
-        assert all(b.get_text(strip=True) in {"note", "talk", "paper"} for b in badges)
         title_link = row.select_one("a.log-row-title-link")
         assert title_link is not None and (title_link.get("href") or "").strip(), "Expected a.log-row-title-link on Home Log row"
         date_el = row.select_one("time.log-row-date")
@@ -1584,7 +1577,6 @@ def test_m3_log_kind_filters_badges_and_linkedin_probe(built_site: Path) -> None
         assert len(fm.get("tags") or []) <= 3, f"{md_path.name} exceeds 3-tag cap: {fm.get('tags')}"
     for entry in entries:
         assert len(entry.select(".entry-tags a.post-tag")) <= 3, "Log list row exceeds 3 tags"
-        assert entry.select(".kind-badge"), "Expected .kind-badge on Log list entry"
         title_link = entry.select_one("a.log-row-title-link")
         assert title_link is not None and (title_link.get("href") or "").strip(), (
             "Expected a.log-row-title-link on Log list entry"
@@ -1599,7 +1591,7 @@ def test_m3_log_kind_filters_badges_and_linkedin_probe(built_site: Path) -> None
         (built_site / "posts" / "2026-06-15-neural-surrogates-shallow-water-equations" / "index.html").read_text(encoding="utf-8"),
         "lxml",
     )
-    assert note_soup.select_one(".post-header .kind-badge") is not None
+    assert note_soup.select_one(".post-header .kind-badge") is None
     assert len(note_soup.select(".post-tags li")) <= 3
     assert note_soup.select_one(".post-linkedin-link") is None
 
@@ -2154,3 +2146,87 @@ def test_tier5_r2_css_cascade_video_focus_and_cv_subpage_meta(
 
 
 
+
+
+def _chronicle_entries() -> list[dict]:
+    path = REPO_ROOT / "data" / "chronicle.yaml"
+    return (yaml.safe_load(path.read_text(encoding="utf-8")) or []) if path.is_file() else []
+
+
+def test_every_entry_has_a_page(built_site: Path) -> None:
+    for entry in _chronicle_entries():
+        page = built_site / "chronicle" / entry["id"] / "index.html"
+        assert page.is_file(), entry["id"]
+        soup = BeautifulSoup(page.read_text(encoding="utf-8"), "lxml")
+        assert soup.select_one("article.chronicle-entry h1").get_text(strip=True) == entry["title"]
+
+
+def test_entry_page_links_talk_essay(built_site: Path) -> None:
+    talks = [e for e in _chronicle_entries() if e["kind"] == "talk" and e.get("event") == "EGU2014"]
+    assert talks, "EGU2014 talk entry missing from data/chronicle.yaml"
+    soup = BeautifulSoup((built_site / "chronicle" / talks[0]["id"] / "index.html").read_text(encoding="utf-8"), "lxml")
+    hrefs = [a["href"] for a in soup.select("article.chronicle-entry a.action-pill")]
+    assert any(h.endswith("/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/") for h in hrefs)
+
+
+def test_kinds_terms_list_entries_once(built_site: Path) -> None:
+    soup = BeautifulSoup((built_site / "kinds" / "talk" / "index.html").read_text(encoding="utf-8"), "lxml")
+    hrefs = [a["href"] for a in soup.select("main a[href*='/chronicle/'], main a[href*='/posts/']")
+             if "/kinds/" not in a["href"]]
+    assert hrefs and any("/chronicle/" in h for h in hrefs)
+    # "/posts/" alone is the unfiltered "all" filter pill, not an essay entry.
+    assert not any("/posts/" in h and not h.rstrip("/").endswith("/posts") for h in hrefs), "essays must not carry kinds terms"
+    assert len(hrefs) == len(set(hrefs))
+    assert (built_site / "rows" / "numerics" / "index.html").is_file()
+
+
+def _build_with_chronicle(entries) -> Path:
+    work = Path(tempfile.mkdtemp(prefix="_tmp_hugo_fixture_", dir=REPO_ROOT))
+    ignore = shutil.ignore_patterns("public", "resources", ".git", "_tmp_*", "node_modules")
+    shutil.copytree(REPO_ROOT, work / "site", ignore=ignore)
+    data = work / "site" / "data" / "chronicle.yaml"
+    if entries is None:
+        data.unlink(missing_ok=True)
+    else:
+        data.write_text(yaml.safe_dump(entries, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    proc = subprocess.run(["hugo", "--gc", "--minify", "-d", str(work / "out")],
+                          cwd=str(work / "site"), capture_output=True, text=True, check=False)
+    combined = f"{proc.stdout}\n{proc.stderr}"
+    assert proc.returncode == 0 and "WARN" not in combined and "ERROR" not in combined, combined
+    return work
+
+
+STORY_ENTRY = {
+    "id": "2026-06-recipe-system", "date": "2026-06", "kind": "code", "row": "Systems",
+    "title": 'R&D "quoted" <tag> recipe system', "key": True,
+    "story": {"noticed": "Copies drifted.", "did": "One layered recipe system.", "changed": "Main interface."},
+    "links": {"repo": "https://github.com/vlap/ece4-exp"},
+}
+PLAIN_ENTRY = {"id": "2014-09-noc", "date": "2014-09", "kind": "talk", "row": "Numerics",
+               "title": "A talk", "event": "NOC seminars"}
+
+
+def test_fixture_build_story_and_escaping():
+    work = _build_with_chronicle([STORY_ENTRY, PLAIN_ENTRY])
+    try:
+        page = work / "out" / "chronicle" / "2026-06-recipe-system" / "index.html"
+        soup = BeautifulSoup(page.read_text(encoding="utf-8"), "lxml")
+        assert soup.select_one("article.chronicle-entry h1").get_text(strip=True) == STORY_ENTRY["title"]
+        assert [dt.get_text(strip=True) for dt in soup.select("dl.chronicle-story dt")] == ["Noticed", "Did", "Changed"]
+        assert soup.select_one("article.chronicle-entry a.action-pill[href='https://github.com/vlap/ece4-exp']")
+        plain = BeautifulSoup((work / "out" / "chronicle" / "2014-09-noc" / "index.html").read_text(encoding="utf-8"), "lxml")
+        assert plain.select_one("dl.chronicle-story") is None
+        rss = ET.fromstring((work / "out" / "chronicle" / "index.xml").read_text(encoding="utf-8"))
+        assert STORY_ENTRY["title"] in [i.findtext("title") for i in rss.findall("./channel/item")]
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+@pytest.mark.parametrize("entries", [None, []])
+def test_fixture_build_with_empty_chronicle(entries):
+    work = _build_with_chronicle(entries)
+    try:
+        assert (work / "out" / "chronicle" / "index.html").is_file()
+        assert (work / "out" / "index.html").is_file()
+    finally:
+        shutil.rmtree(work, ignore_errors=True)

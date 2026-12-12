@@ -1,0 +1,12 @@
+{{- range hugo.Data.chronicle | default slice }}
+  {{- $d := .date }}
+  {{- if eq (len $d) 4 }}{{ $d = printf "%s-07-01" $d }}{{ else if eq (len $d) 7 }}{{ $d = printf "%s-15" $d }}{{ end }}
+  {{- $.AddPage (dict
+      "path" .id
+      "title" .title
+      "kind" "page"
+      "dates" (dict "date" (time.AsTime $d))
+      "params" (dict "entry" . "kinds" (slice .kind) "rows" (slice .row) "hideMeta" true)
+      "content" (dict "mediaType" "text/markdown" "value" (printf "%s · %s · %s" .date .kind .row))
+  ) }}
+{{- end }}

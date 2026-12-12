@@ -1,0 +1,189 @@
+- id: 2016-02-icon-winter-meeting-dwd
+  date: 2016-02
+  kind: talk
+  row: Physics
+  title: Sea Ice in ICON
+  event: ICON winter meeting, DWD
+  location: Offenbach am Main
+  public: true
+- id: 2015-11-ocean-seminar-mpi-m
+  date: 2015-11
+  kind: talk
+  row: Physics
+  title: Sea Ice in ICON
+  event: Ocean seminar, MPI-M
+  location: Hamburg
+  public: true
+- id: 2014-09-noc-seminars
+  date: 2014-09
+  kind: talk
+  row: Numerics
+  title: A global finite-difference model for surface and internal tides
+  event: NOC seminars
+  location: Liverpool
+  public: true
+- id: 2014-07-climathnet-2014
+  date: 2014-07
+  kind: talk
+  row: Numerics
+  title: Accuracy of finite-difference ocean models with staircased boundaries
+  event: ClimathNet 2014
+  location: University of Leeds
+  public: true
+  links:
+    url: https://climathnet.org/meetingsandevents/conference2014/
+- id: 2014-04-egu2014
+  date: 2014-04
+  kind: talk
+  row: Physics
+  title: Global modelling of surface and internal tides
+  event: EGU2014
+  location: Vienna
+  public: true
+  links:
+    url: https://presentations.copernicus.org/EGU2014/EGU2014-14442_presentation.pdf
+- id: 2014-03-applied-mathematics-seminars
+  date: 2014-03
+  kind: talk
+  row: Physics
+  title: Global modelling of surface and internal tides
+  event: Applied Mathematics seminars
+  location: University of Leeds
+  public: true
+- id: 2014-01-applied-seminars
+  date: 2014-01
+  kind: talk
+  row: Numerics
+  title: Numerical modelling of surface and internal tides
+  event: Applied seminars
+  location: University of Birmingham
+  public: true
+- id: 2013-10-macsi-seminars
+  date: 2013-10
+  kind: talk
+  row: Numerics
+  title: Numerical modelling of tides
+  event: MACSI seminars
+  location: University of Limerick
+  public: true
+- id: 2013-06-19th-conference-on-atmospheric-and-ocean
+  date: 2013-06
+  kind: talk
+  row: Physics
+  title: Global modelling of surface and internal tides
+  event: 19th Conference on Atmospheric and Oceanic Fluid Dynamics of the AMS
+  location: Rhode Island
+  public: true
+  links:
+    url: https://ams.confex.com/ams/19Fluid17Middle/webprogram/Paper227193.html
+- id: 2013-04-the-british-applied-mathematics-colloqui
+  date: 2013-04
+  kind: talk
+  row: Physics
+  title: Challenges in global modelling of ocean tide
+  event: The British Applied Mathematics Colloquium
+  location: University of Leeds
+  public: true
+- id: 2012-05-applied-mathematics-seminars
+  date: 2012-05
+  kind: talk
+  row: Physics
+  title: 'Rimming and coating flows: examples of problems beyond the lubrication theory'
+  event: Applied Mathematics seminars
+  location: Keele University
+  public: true
+- id: 2011-11-fluids-and-mhd-seminars
+  date: 2011-11
+  kind: talk
+  row: Physics
+  title: Shocks in thin film flows and resonant over-reflection of waves in GFD
+  event: Fluids and MHD seminars
+  location: University of Leeds
+  public: true
+- id: 2011-04-4th-meeting-of-the-wave-flow-interaction
+  date: 2011-04
+  kind: talk
+  row: Numerics
+  title: Resonant over-reflection of waves as a marginally stable solution
+  event: 4th meeting of the Wave-Flow Interactions Network
+  location: University of Cambridge
+  public: true
+  links:
+    url: https://webhomes.maths.ed.ac.uk/waveflow/cambridgemeeting/programme.shtml
+- id: 2011-04-bamc-2011
+  date: 2011-04
+  kind: talk
+  row: Physics
+  title: Shocks in coating flows in a rotating horizontal cylinder
+  event: BAMC 2011
+  location: University of Birmingham
+  public: true
+- id: 2010-08-siam-conference-on-nonlinear-waves
+  date: 2010-08
+  kind: talk
+  row: Physics
+  title: Shocks in coating flows in a rotating horizontal cylinder
+  event: SIAM Conference on Nonlinear Waves
+  location: Philadelphia
+  public: true
+- id: 2010-07-ecmi-2010
+  date: 2010-07
+  kind: talk
+  row: Physics
+  title: Shocks in coating flows in a rotating horizontal cylinder
+  event: ECMI 2010
+  location: Bergische Universität
+  public: true
+- id: 2009-12-macsi-colloquium
+  date: 2009-12
+  kind: talk
+  row: Numerics
+  title: Radiating instabilities and hyper-reflection of waves by jets in a rotating
+    ocean
+  event: MACSI colloquium
+  location: University of Limerick
+  public: true
+- id: 2008-04-lomonosov-s-readings
+  date: 2008-04
+  kind: talk
+  row: Numerics
+  title: Spectral stability analysis of the perfectly plastic Couette flow
+  event: Lomonosov's readings
+  location: Moscow State University
+  public: true
+- id: 2012-09-isaac-newton-institute
+  date: 2012-09
+  kind: talk
+  row: Numerics
+  title: PDEs on the sphere
+  event: Isaac Newton Institute
+  location: Cambridge
+  public: true
+  links:
+    url: https://www.newton.ac.uk/event/ammw02/
+  details: poster
+- id: 2009-05-2nd-wave-flow-interactions-network-meeti
+  date: 2009-05
+  kind: talk
+  row: Physics
+  title: 2nd Wave-Flow Interactions Network meeting
+  event: 2nd Wave-Flow Interactions Network meeting
+  location: Edinburgh
+  public: true
+  details: poster
+- id: 2009-05-workshop-university-of-bath
+  date: 2009-05
+  kind: talk
+  row: Numerics
+  title: Variational and Topological Methods and Water Waves
+  event: Workshop University of Bath
+  public: true
+  details: poster
+- id: 2026-06-15-flowers-neural-fluid-solver
+  date: '2026-06-15'
+  kind: note
+  row: AI
+  title: 'Flowers: Multihead Coordinate Warps as a Neural Fluid Solver'
+  public: true
+  links:
+    url: https://vlap.github.io/posts/2026-06-15-neural-surrogates-shallow-water-equations/

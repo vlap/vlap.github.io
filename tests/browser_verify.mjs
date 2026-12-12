@@ -975,18 +975,19 @@ describe("vlap.github.io headless browser verification", () => {
 
   it("achieves WCAG 2.1 AA (>= 4.5:1) computed contrast in light and dark modes across all monograph selectors", async () => {
     const checksByRoute = [
-      ["/", [".home-audience-link", ".home-subtitle", ".kind-badge", ".log-row-date", ".view-all-link", ".footer .social-icons a"]],
+      ["/", [".home-audience-link", ".home-subtitle", ".log-row-date", ".view-all-link", ".footer .social-icons a"]],
       ["/work/", [".software-tag", ".sim-spec-pill", ".sim-physics", ".pub-badge-btn"]],
       ["/publications/", [".pub-year-pill", ".pub-year-heading", ".pub-copy-btn", ".pub-bibtex-summary", ".action-pill"]],
       ["/cv/", [".cv-nav-link", ".cv-date-badge", ".cv-download-sublabel", ".cv-download-badge", ".cv-download-badge--primary", ".action-pill"]],
       ["/cv/presentations/", [".cv-link", ".action-pill", ".action-pill--primary"]],
       ["/cv/trainings/", [".cv-skills-tag", ".cv-date-badge"]],
-      ["/posts/", [".log-kind-pill.active", ".log-kind-pill:not(.active)", ".kind-badge", ".log-row-date", ".post-tag"]],
+      ["/posts/", [".log-kind-pill.active", ".log-kind-pill:not(.active)", ".log-row-date", ".post-tag"]],
       ["/tags/", [".terms-tags a", "h1"]],
-      ["/tags/hpc/", [".kind-badge", ".log-row-date", ".post-tag"]],
+      ["/tags/hpc/", [".log-row-date", ".post-tag"]],
       ["/categories/", ["h1", "#menu a", ".footer .social-icons a"]],
       ["/404.html", ["h1", ".post-content p", ".post-content a", ".footer .social-icons a"]],
-      ["/posts/2026-06-15-neural-surrogates-shallow-water-equations/", [".chroma .c1", ".post-tags a", ".paginav .title", ".kind-badge"]],
+      ["/posts/2026-06-15-neural-surrogates-shallow-water-equations/", [".chroma .c1", ".post-tags a", ".paginav .title"]],
+      ["/chronicle/2014-04-egu2014/", [".kind-badge", ".chronicle-entry-meta", ".action-pill", ".action-pill--primary"]],
     ];
 
     for (const viewport of [
@@ -1213,8 +1214,6 @@ describe("vlap.github.io headless browser verification", () => {
     assert.equal(homeCheck.logHeading, "Latest from the Log");
     assert.ok(homeCheck.logRows.length >= 2 && homeCheck.logRows.length <= 3, `Expected 2..3 Home log rows, got ${homeCheck.logRows.length}`);
     for (const row of homeCheck.logRows) {
-      assert.equal(row.hasBadge, true);
-      assert.ok(["note", "talk", "paper"].includes(row.badgeText), `Unexpected badge: ${row.badgeText}`);
       assert.ok(row.titleHref.length > 0, "Missing a.log-row-title-link href on Home");
       assert.match(row.dateText, /^\d{4}-\d{2}-\d{2}$/);
       assert.equal(row.boxShadow, "none");
@@ -1666,15 +1665,14 @@ describe("vlap.github.io headless browser verification", () => {
         borderRadius: getComputedStyle(row).borderRadius,
       }))`,
     );
-    assert.equal(noteRows.length, 1, `Expected 1 note on /kinds/note/, got ${JSON.stringify(noteRows)}`);
-    assert.ok(
-      noteRows[0].href.endsWith("/posts/2026-06-15-neural-surrogates-shallow-water-equations/"),
-      `Unexpected note link: ${noteRows[0].href}`,
-    );
-    assert.equal(noteRows[0].hasBadge, true);
-    assert.match(noteRows[0].dateText, /^\d{4}-\d{2}-\d{2}$/);
-    assert.equal(noteRows[0].boxShadow, "none");
-    assert.equal(noteRows[0].borderRadius, "0px");
+    assert.ok(noteRows.length >= 1, `Expected chronicle notes on /kinds/note/, got ${JSON.stringify(noteRows)}`);
+    for (const r of noteRows) {
+      assert.ok(r.href.includes("/chronicle/"), `Unexpected note link: ${r.href}`);
+      assert.equal(r.hasBadge, true);
+      assert.match(r.dateText, /^\d{4}-\d{2}-\d{2}$/);
+      assert.equal(r.boxShadow, "none");
+      assert.equal(r.borderRadius, "0px");
+    }
 
     await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/kinds/talk/`);
     const talkRows = await cdp.eval(
@@ -1686,14 +1684,14 @@ describe("vlap.github.io headless browser verification", () => {
         borderRadius: getComputedStyle(row).borderRadius,
       }))`,
     );
-    assert.equal(talkRows.length, 2, `Expected 2 talks on /kinds/talk/, got ${JSON.stringify(talkRows)}`);
+    assert.ok(talkRows.length >= 2, `Expected chronicle talks on /kinds/talk/, got ${JSON.stringify(talkRows)}`);
     assert.ok(
-      talkRows.some((r) => r.href.endsWith("/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/")),
-      `Missing EGU2014 talk link in ${JSON.stringify(talkRows)}`,
+      talkRows.every((r) => r.href.includes("/chronicle/")),
+      `Talk rows must link to chronicle entries: ${JSON.stringify(talkRows)}`,
     );
     assert.ok(
-      talkRows.some((r) => r.href.endsWith("/posts/2013-06-21-ams19-global-modelling-surface-internal-tides/")),
-      `Missing AMS 19th talk link in ${JSON.stringify(talkRows)}`,
+      talkRows.some((r) => r.href.endsWith("/chronicle/2014-04-egu2014/")),
+      `Missing EGU2014 talk entry in ${JSON.stringify(talkRows)}`,
     );
     for (const r of talkRows) {
       assert.equal(r.hasBadge, true);
@@ -1703,7 +1701,14 @@ describe("vlap.github.io headless browser verification", () => {
     }
 
     cdp.events = [];
-    await cdp.eval(`document.querySelector('.log-rows .log-row a.log-row-title-link').click()`);
+    await cdp.eval(`[...document.querySelectorAll('.log-rows .log-row a.log-row-title-link')].find((a) => a.getAttribute('href').endsWith('/chronicle/2014-04-egu2014/')).click()`);
+    await cdp.waitForLoad();
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(
+      await cdp.eval(`window.location.pathname`),
+      "/chronicle/2014-04-egu2014/",
+    );
+    await cdp.eval(`document.querySelector('article.chronicle-entry a.action-pill--primary').click()`);
     await cdp.waitForLoad();
     await new Promise((r) => setTimeout(r, 150));
 
@@ -1938,15 +1943,14 @@ describe("vlap.github.io headless browser verification", () => {
 
   it("enforces action pill containment, zero overlap, and >= 3.5px gap without clipping across viewports", async () => {
     const routeContainers = [
-      ["/", [".entry-kinds"]],
       ["/work/", [".software-tags", ".sim-specs", ".pub-card-actions"]],
-      ["/posts/", [".log-kind-filter", ".entry-kinds", ".entry-tags"]],
+      ["/posts/", [".log-kind-filter", ".entry-tags"]],
       ["/cv/", [".cv-nav-bar"]],
       ["/cv/presentations/", [".cv-item-actions"]],
       ["/cv/trainings/", [".cv-skills"]],
       ["/publications/", [".pub-year-nav", ".pub-card-actions"]],
-      ["/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/", [".post-kinds", ".post-tags"]],
-      ["/posts/2026-06-15-neural-surrogates-shallow-water-equations/", [".post-kinds", ".post-tags"]],
+      ["/chronicle/2014-04-egu2014/", [".action-pill-row"]],
+      ["/posts/2026-06-15-neural-surrogates-shallow-water-equations/", [".post-tags"]],
     ];
 
     for (const vp of [

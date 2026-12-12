@@ -87,6 +87,7 @@ keywords = ["Vladimir Lapin", "Climate Modelling", "HPC Engineering", "Applied M
     tag = "tags"
     category = "categories"
     kind = "kinds"
+    row = "rows"
 
 [outputs]
     home = ["HTML", "RSS"]
