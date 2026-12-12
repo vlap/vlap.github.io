@@ -1390,10 +1390,15 @@ describe("vlap.github.io headless browser verification", () => {
       const hov = await cdp.eval(`(() => {
         const svg = document.querySelector('figure.hovmoller svg');
         const r = svg.getBoundingClientRect();
-        return { width: r.width, height: r.height, scrollWidth: document.documentElement.scrollWidth, dots: svg.querySelectorAll('circle.hov-dot').length };
+        const label = svg.querySelector('text.hov-row-label');
+        const scroller = svg.closest('.hov-scroll');
+        const scale = r.width / svg.viewBox.baseVal.width;
+        return { width: r.width, height: r.height, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth, dots: svg.querySelectorAll('circle.hov-dot').length, labelPx: parseFloat(getComputedStyle(label).fontSize) * scale, scrollable: scroller.scrollWidth > scroller.clientWidth, focusable: scroller.tabIndex === 0 };
       })()`);
       assert.ok(hov.width > 0 && hov.height > 0 && hov.dots > 0, `Hovmoeller not drawn on ${route}`);
-      assert.ok(hov.scrollWidth <= 375, `Hovmoeller overflowed 375px on ${route}`);
+      assert.ok(hov.scrollWidth <= 375 && hov.bodyScrollWidth <= 375, `Page overflowed 375px on ${route}`);
+      assert.ok(hov.labelPx >= 9, `Hovmoeller label renders at ${hov.labelPx}px on ${route}`);
+      assert.ok(hov.scrollable && hov.focusable, `Hovmoeller must scroll and be focusable on ${route}`);
     }
   });
 

@@ -9,7 +9,8 @@
 {{- $plotW := sub (sub $W $L) $R -}}
 {{- $step := 1 }}{{ if gt $span 12.0 }}{{ $step = 2 }}{{ end -}}
 <figure class="hovmoller">
-  <svg class="hovmoller-svg" viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-labelledby="hov-title hov-desc">
+  <div class="hov-scroll" role="region" tabindex="0" aria-label="Chronicle diagram, scrolls horizontally">
+  <svg class="hovmoller-svg" viewBox="0 0 {{ $W }} {{ $H }}" role="group" aria-labelledby="hov-title hov-desc">
     <title id="hov-title">Chronicle as a Hovmöller diagram</title>
     <desc id="hov-desc">{{ len $pages }} outputs from {{ $ymin }} to {{ $ymax }}. Time runs left to right. Rows go from numerics at the top to people at the bottom.</desc>
     {{- range $i, $row := $rows }}
@@ -37,6 +38,7 @@
     {{- end }}
     {{- end }}
   </svg>
+  </div>
   <figcaption class="hov-legend">
     {{- range slice "paper" "talk" "code" "note" "milestone" }}<span class="hov-legend-item"><svg width="10" height="10" aria-hidden="true"><circle class="hov-dot hov-{{ . }}" cx="5" cy="5" r="4"/></svg> {{ . }}</span>{{ end }}
     <span class="hov-legend-item">larger dot = key output</span>

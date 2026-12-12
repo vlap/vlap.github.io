@@ -3055,6 +3055,16 @@ h1, h2, h3, .post-title, .pub-card-title {
     height: auto;
 }
 
+@media (max-width: 600px) {
+    .hov-scroll {
+        overflow-x: auto;
+    }
+
+    .hovmoller-svg {
+        min-width: 600px;
+    }
+}
+
 .hov-rule {
     stroke: var(--hairline);
     stroke-width: 1;

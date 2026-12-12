@@ -2225,9 +2225,11 @@ def test_hovmoller_has_one_dot_per_entry(built_site: Path) -> None:
         soup = BeautifulSoup((built_site / page).read_text(encoding="utf-8"), "lxml")
         svg = soup.select_one("figure.hovmoller svg")
         assert svg is not None, page
-        assert svg.get("role") == "img" and svg.get("aria-labelledby"), page
+        assert svg.get("role") == "group" and svg.get("aria-labelledby"), page
         assert len(svg.select("a.hov-link circle.hov-dot")) == len(entries), page
         assert [t.get_text(strip=True) for t in svg.select("text.hov-row-label")] == ROWS, page
+        scroller = soup.select_one("figure.hovmoller .hov-scroll")
+        assert scroller is not None and scroller.get("tabindex") == "0" and scroller.get("aria-label"), page
         for link in svg.select("a.hov-link"):
             assert "/chronicle/" in link["href"] and link.get("aria-label"), page
         _, _, width, height = (float(v) for v in svg["viewbox"].split())
