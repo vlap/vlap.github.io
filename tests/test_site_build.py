@@ -507,8 +507,8 @@ def test_hugo_toml_nav_social_and_post_chrome(
         "kind": "kinds",
         "row": "rows",
     }, f"Unexpected [taxonomies] in hugo.toml: {cfg.get('taxonomies')}"
-    assert cfg.get("outputs", {}).get("home") == ["HTML", "RSS"], (
-        f"Expected outputs.home == ['HTML', 'RSS'], got {cfg.get('outputs')}"
+    assert cfg.get("outputs", {}).get("home") == ["HTML", "RSS", "llms"], (
+        f"Expected outputs.home == ['HTML', 'RSS', 'llms'], got {cfg.get('outputs')}"
     )
 
     params = cfg.get("params", {})
@@ -1758,7 +1758,7 @@ def test_m4_section6_verbatim_prose(
             payload = json.loads(sc.string or "")
             if payload.get("@type") == "Person":
                 found_person = True
-                assert payload.get("description") == expected_site_desc, f"Person JSON-LD mismatch on {rel}"
+                assert payload.get("description") == profile["description"], f"Person JSON-LD mismatch on {rel}"
             elif payload.get("@type") == "Organization":
                 assert payload.get("description") == expected_site_desc, f"Organization JSON-LD mismatch on {rel}"
         assert found_person, f"Missing Person JSON-LD on {rel}"
@@ -2275,3 +2275,25 @@ def test_fixture_build_year_only_date_sits_in_its_column():
         assert "2013" in [h.get_text(strip=True) for h in soup.select(".chronicle-year h2")]
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def test_llms_txt(built_site: Path) -> None:
+    text = (built_site / "llms.txt").read_text(encoding="utf-8")
+    profile = yaml.safe_load((REPO_ROOT / "data" / "profile.yaml").read_text(encoding="utf-8"))
+    assert text.startswith(f"# {profile['name']}\n")
+    assert "/chronicle/)" in text
+    assert "vladimir-lapin-cv-industry.pdf" in text
+    assert "## Recent outputs" in text
+    assert "<p>" not in text and "<a " not in text
+    for e in [e for e in _chronicle_entries() if e.get("key")]:
+        assert f"/chronicle/{e['id']}/" in text
+
+
+def test_home_json_ld_is_valid_and_profile_driven(built_site: Path) -> None:
+    soup = BeautifulSoup((built_site / "index.html").read_text(encoding="utf-8"), "lxml")
+    data = json.loads(soup.select_one('script[type="application/ld+json"]').string)
+    profile = yaml.safe_load((REPO_ROOT / "data" / "profile.yaml").read_text(encoding="utf-8"))
+    assert data["@type"] == "Person"
+    assert data["name"] == profile["name"].removeprefix("Dr. ")
+    assert data["jobTitle"] == profile["title"]
+    assert set(profile["social"].values()) <= set(data["sameAs"])
