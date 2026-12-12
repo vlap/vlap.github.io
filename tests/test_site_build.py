@@ -778,11 +778,16 @@ def test_readme_synced_with_agents_md() -> None:
     for required in (
         "AGENTS.md",
         "Work",
-        "Log",
+        "Chronicle",
         "CV",
         "/work/",
+        "/chronicle/",
+        "data/chronicle.yaml",
         "/posts/",
         "/kinds/",
+        "/rows/",
+        "llms.txt",
+        "linkcheck.yml",
         "/publications/",
         "/cv/",
         "make sync",
@@ -808,6 +813,10 @@ def test_readme_synced_with_agents_md() -> None:
         "github_activity.yaml",
         "git push origin main --force",
         "(requests, pyyaml)",
+        "Latest from the Log",
+        "Unified feed",
+        "`Work`, `Log`",
+        "`/archives/` redirects to `/posts/`",
     ):
         assert obsolete not in readme, f"README.md still contains obsolete content: {obsolete}"
 
@@ -839,11 +848,15 @@ def test_m5_agents_md_ia_and_core_rules() -> None:
     agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
     for required in (
         "Work",
-        "Log",
+        "Chronicle",
         "CV",
         "/work/",
+        "/chronicle/",
+        "data/chronicle.yaml",
         "/posts/",
         "/kinds/",
+        "/rows/",
+        "llms.txt",
         "/cv/",
         "/publications/",
         "git fetch origin main",
@@ -863,6 +876,9 @@ def test_m5_agents_md_ia_and_core_rules() -> None:
         "About (`/about/`)",
         "Software (`/software/`)",
         "lazy-loaded iframes",
+        "Latest from the Log",
+        "`Work`, `Log`",
+        "`/archives/`->`/posts/`",
     ):
         assert obsolete not in agents_text, f"AGENTS.md still contains obsolete claim: {obsolete}"
 
@@ -2297,3 +2313,14 @@ def test_home_json_ld_is_valid_and_profile_driven(built_site: Path) -> None:
     assert data["name"] == profile["name"].removeprefix("Dr. ")
     assert data["jobTitle"] == profile["title"]
     assert set(profile["social"].values()) <= set(data["sameAs"])
+
+
+def test_linkcheck_workflow_is_weekly_and_scoped() -> None:
+    wf = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "linkcheck.yml").read_text(encoding="utf-8"))
+    triggers = wf.get("on") or wf.get(True)
+    assert "schedule" in triggers and "workflow_dispatch" in triggers
+    steps = wf["jobs"]["linkcheck"]["steps"]
+    lychee = [s for s in steps if "lychee" in str(s.get("uses", ""))]
+    assert lychee, "lychee step missing"
+    args = lychee[0]["with"]["args"]
+    assert "public/chronicle" in args and "public/llms.txt" in args

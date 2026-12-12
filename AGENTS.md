@@ -17,13 +17,15 @@ Operating rules, voice, IA, and workflows for `vlap.github.io`.
 
 ## Site IA and Chrome
 
-- **Nav & Footer:** Menu: `Work`, `Log`, `CV`. Footer: email, GitHub, LinkedIn, Scholar, ORCID, RSS.
-- **Home (`/`):** Photo, name, tagline, `profile.yaml` bio + focus (bio only here), 3 links (`Collaborate`->`/work/`, `Hiring`->`/cv/`, `Read`->`/posts/`), `Latest from the Log` (<= 3 items with kind labels when `>= 2` published).
+- **Nav & Footer:** Menu: `Work`, `Chronicle`, `CV`. Footer: email, GitHub, LinkedIn, Scholar, ORCID, RSS.
+- **Home (`/`):** Masthead (photo, name, tagline, `profile.yaml` bio + focus, 3 links: `Collaborate`->`/work/`, `Hiring`->`/cv/`, `Read`->`/chronicle/`) and a Chronicle section (Hovmöller SVG plus <= 3 key entries, `Full chronicle →`).
 - **Work (`/work/`):** Intro, current projects, `curated_software.yaml` cards (1 sentence, no equations), `simulation_gallery` at bottom, 5 latest publications + `/publications/` link.
-- **Log (`/posts/`):** `kinds` (`note`, `talk`, `paper`) at `/kinds/<kind>/`, optional `linkedin:` link, `static/slides/` for new talks (external URLs for backfilled talks). Lab Notes: `tags: ["lab-note"]`, `draft: true`, `150–400` words, optional `.png` (`publish-note`). Never auto-generate empty publication micro-posts.
+- **Chronicle (`/chronicle/`, `/chronicle/<id>/`):** Built from `data/chronicle.yaml`, an export of the private cv chronicle (public entries only). Add entries in the cv repo. Never edit the file by hand here. The `kinds` (`/kinds/<kind>/`) and `rows` (`/rows/<row>/`) taxonomies come from chronicle entries, not from essays.
+- **Essays (`/posts/<slug>/`):** Stay at their URLs. An essay appears in the Chronicle only through a cv chronicle entry. Lab Notes: `tags: ["lab-note"]`, `draft: true`, `150–400` words, optional `.png` (`publish-note`). `static/slides/` holds new talks. Never auto-generate empty publication micro-posts.
+- **Machine files:** `/llms.txt` and profile-driven JSON-LD. `.github/workflows/linkcheck.yml` checks links weekly.
 - **CV (`/cv/`):** 2 PDF buttons (`vladimir-lapin-cv-research-full.pdf`, `vladimir-lapin-cv-industry.pdf`), tools line, `cv_timeline`, `cv_data` linking presentations to published `talk` posts matching `event` and `year`.
 - **Publications (`/publications/`):** Linked from Work/CV; OpenAlex metrics intro + counter-chronological filterable feed.
-- **Redirects & Chrome:** `/about/`->`/`, `/contact/`->`/`, `/software/`->`/work/`, `/archives/`->`/posts/`; `/search/` and home `JSON` removed. `ShowShareButtons=false`, `ShowReadingTime=false`, `ShowBreadCrumbs=false`, `ShowToc=false` (opt-in `ShowToc: true`), RSS on.
+- **Redirects & Chrome:** `/about/`->`/`, `/contact/`->`/`, `/software/`->`/work/`, `/posts/` and `/archives/`->`/chronicle/`; `/search/` and home `JSON` removed. `ShowShareButtons=false`, `ShowReadingTime=false`, `ShowBreadCrumbs=false`, `ShowToc=false` (opt-in `ShowToc: true`), RSS on.
 
 ## Public Code, Math, and UI
 
