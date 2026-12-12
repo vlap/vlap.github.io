@@ -28,7 +28,7 @@ const MIME_TYPES = {
 const ROUTES = [
   { slug: "home", route: "/" },
   { slug: "work", route: "/work/" },
-  { slug: "posts", route: "/posts/" },
+  { slug: "chronicle", route: "/chronicle/" },
   { slug: "cv", route: "/cv/" },
   { slug: "publications", route: "/publications/" },
 ];

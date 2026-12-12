@@ -32,7 +32,7 @@
 
 {{- if eq .Data.Plural "kinds" }}
 {{- $currentRel := .RelPermalink }}
-<nav class="log-kind-filter" aria-label="Filter log by kind">
+<nav class="log-kind-filter" aria-label="Filter chronicle by kind">
   <a href="{{ "/chronicle/" | relLangURL }}" class="log-kind-pill">All</a>
   {{- range site.Taxonomies.kinds.Alphabetical }}
   <a href="{{ .Page.RelPermalink }}" class="log-kind-pill{{ if eq $currentRel .Page.RelPermalink }} active{{ end }}">{{ .Page.LinkTitle }} ({{ .Count }})</a>

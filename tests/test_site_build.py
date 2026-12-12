@@ -1456,52 +1456,17 @@ def test_m3_home_audience_links_and_log_threshold(built_site: Path) -> None:
     actual_cta = [(a.select_one(".home-audience-title").get_text(strip=True), a.get("href")) for a in audience_links]
     assert actual_cta[0][0] == "Collaborate" and actual_cta[0][1].endswith("/work/")
     assert actual_cta[1][0] == "Hiring" and actual_cta[1][1].endswith("/cv/")
-    assert actual_cta[2][0] == "Read" and actual_cta[2][1].endswith("/posts/")
+    assert actual_cta[2][0] == "Read" and actual_cta[2][1].endswith("/chronicle/")
 
-    # With 3 published Log items (>= 2), "Latest from the Log" must render up to 3 monograph rows with kind badges and ISO dates
-    home_posts = home_soup.select_one(".home-posts")
-    assert home_posts is not None, "Expected .home-posts on Home when >= 2 Log items are published"
-    heading = home_posts.select_one("h2")
-    assert heading is not None and heading.get_text(strip=True) == "Latest from the Log"
-    rows = home_posts.select(".log-rows .log-row")
-    assert 2 <= len(rows) <= 3, f"Expected 2..3 monograph rows in Latest from the Log, got {len(rows)}"
-    for row in rows:
-        title_link = row.select_one("a.log-row-title-link")
-        assert title_link is not None and (title_link.get("href") or "").strip(), "Expected a.log-row-title-link on Home Log row"
-        date_el = row.select_one("time.log-row-date")
-        assert date_el is not None and re.match(r"^\d{4}-\d{2}-\d{2}$", date_el.get_text(strip=True)), (
-            "Expected ISO date in time.log-row-date on Home Log row"
-        )
-
-    # Probe < 2 published Log items using snap-safe temporary directories under REPO_ROOT
-    probe_src = Path(tempfile.mkdtemp(prefix="_tmp_hugo_probe_src_", dir=REPO_ROOT))
-    probe_out = Path(tempfile.mkdtemp(prefix="_tmp_hugo_probe_out_", dir=REPO_ROOT))
-    try:
-        shutil.copytree(REPO_ROOT / "content", probe_src / "content", dirs_exist_ok=True)
-        for talk_name in (
-            "2014-04-28-egu2014-global-modelling-surface-internal-tides.md",
-            "2013-06-21-ams19-global-modelling-surface-internal-tides.md",
-        ):
-            talk_path = probe_src / "content" / "posts" / talk_name
-            raw = talk_path.read_text(encoding="utf-8")
-            talk_path.write_text(raw.replace("draft: false", "draft: true", 1), encoding="utf-8")
-
-        proc = subprocess.run(
-            ["hugo", "--gc", "--minify", "--contentDir", str(probe_src / "content"), "-d", str(probe_out)],
-            cwd=str(REPO_ROOT),
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert proc.returncode == 0, f"Probe Hugo build (<2 posts) failed:\n{proc.stdout}\n{proc.stderr}"
-        probe_home = BeautifulSoup((probe_out / "index.html").read_text(encoding="utf-8"), "lxml")
-        assert probe_home.select_one(".home-posts") is None, (
-            "Home must NOT render .home-posts when < 2 Log items are published"
-        )
-        assert "Latest from the Log" not in probe_home.get_text()
-    finally:
-        shutil.rmtree(probe_src, ignore_errors=True)
-        shutil.rmtree(probe_out, ignore_errors=True)
+    section = home_soup.select_one("section.home-chronicle")
+    assert section is not None, "Expected section.home-chronicle on Home"
+    heading = section.select_one("h2")
+    assert heading is not None and heading.get_text(strip=True) == "Chronicle"
+    assert section.select_one("figure.hovmoller svg") is not None
+    full = section.select_one("a.view-all-link")
+    assert full is not None and full.get_text(strip=True) == "Full chronicle \u2192" and full["href"].endswith("/chronicle/")
+    assert home_soup.select_one(".home-posts") is None
+    assert "Latest from the Log" not in home_soup.get_text()
 
 
 def test_m3_work_page_structure(built_site: Path) -> None:
@@ -1651,7 +1616,7 @@ def test_m4_section6_verbatim_prose(
     expected_home_links = [
         ("Collaborate", "/work/", "what I work on, the code, and how to reach me."),
         ("Hiring", "/cv/", "CV, career history and PDF downloads."),
-        ("Read", "/posts/", "notes, talks and papers."),
+        ("Read", "/chronicle/", "notes, talks and papers."),
     ]
     expected_work_intro = (
         "Projects I am on now, the public code, and some older simulations. "
@@ -2249,3 +2214,62 @@ def test_posts_and_archives_redirect_to_chronicle(built_site: Path) -> None:
 def test_chronicle_rss_has_one_item_per_entry(built_site: Path) -> None:
     root = ET.fromstring((built_site / "chronicle" / "index.xml").read_text(encoding="utf-8"))
     assert len(root.findall("./channel/item")) == len(_chronicle_entries())
+
+
+ROWS = ["Numerics", "Physics", "Models", "Systems", "AI", "People"]
+
+
+def test_hovmoller_has_one_dot_per_entry(built_site: Path) -> None:
+    entries = _chronicle_entries()
+    for page in ("index.html", "chronicle/index.html"):
+        soup = BeautifulSoup((built_site / page).read_text(encoding="utf-8"), "lxml")
+        svg = soup.select_one("figure.hovmoller svg")
+        assert svg is not None, page
+        assert svg.get("role") == "img" and svg.get("aria-labelledby"), page
+        assert len(svg.select("a.hov-link circle.hov-dot")) == len(entries), page
+        assert [t.get_text(strip=True) for t in svg.select("text.hov-row-label")] == ROWS, page
+        for link in svg.select("a.hov-link"):
+            assert "/chronicle/" in link["href"] and link.get("aria-label"), page
+        _, _, width, height = (float(v) for v in svg["viewbox"].split())
+        for dot in svg.select("circle.hov-dot"):
+            assert 0 < float(dot["cx"]) < width and 0 < float(dot["cy"]) < height, page
+
+
+def test_home_has_chronicle_section_not_log(built_site: Path) -> None:
+    soup = BeautifulSoup((built_site / "index.html").read_text(encoding="utf-8"), "lxml")
+    section = soup.select_one("section.home-chronicle")
+    assert section is not None and section.select_one("figure.hovmoller") is not None
+    assert section.select_one("a.view-all-link[href$='/chronicle/']") is not None
+    keys = [e for e in _chronicle_entries() if e.get("key")]
+    assert len(section.select(".chronicle-row")) == min(3, len(keys))
+    assert soup.select_one("section.home-posts") is None
+
+
+def test_kind_filter_label_says_chronicle(built_site: Path) -> None:
+    soup = BeautifulSoup((built_site / "kinds" / "talk" / "index.html").read_text(encoding="utf-8"), "lxml")
+    assert soup.select_one("nav.log-kind-filter")["aria-label"] == "Filter chronicle by kind"
+
+
+def test_fixture_build_september_dot_is_right_of_january():
+    jan = dict(PLAIN_ENTRY, id="2014-01-x", date="2014-01")
+    work = _build_with_chronicle([PLAIN_ENTRY, jan])
+    try:
+        svg = BeautifulSoup((work / "out" / "chronicle" / "index.html").read_text(encoding="utf-8"), "lxml").select_one("figure.hovmoller svg")
+        cx = {a["href"].rstrip("/").rsplit("/", 1)[-1]: float(a.select_one("circle")["cx"]) for a in svg.select("a.hov-link")}
+        assert cx["2014-09-noc"] > cx["2014-01-x"]
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def test_fixture_build_year_only_date_sits_in_its_column():
+    year_only = dict(PLAIN_ENTRY, id="2013-x", date="2013")
+    work = _build_with_chronicle([PLAIN_ENTRY, year_only])
+    try:
+        soup = BeautifulSoup((work / "out" / "chronicle" / "index.html").read_text(encoding="utf-8"), "lxml")
+        svg = soup.select_one("figure.hovmoller svg")
+        cx = {a["href"].rstrip("/").rsplit("/", 1)[-1]: float(a.select_one("circle")["cx"]) for a in svg.select("a.hov-link")}
+        ticks = sorted(float(t["x1"]) for t in svg.select("line.hov-tick"))
+        assert ticks[0] < cx["2013-x"] < ticks[1] < cx["2014-09-noc"]
+        assert "2013" in [h.get_text(strip=True) for h in soup.select(".chronicle-year h2")]
+    finally:
+        shutil.rmtree(work, ignore_errors=True)

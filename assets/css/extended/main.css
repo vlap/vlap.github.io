@@ -907,7 +907,8 @@ main#main-content:focus:not(:focus-visible) {
     border-radius: 0;
 }
 
-.home-posts {
+.home-posts,
+.home-chronicle {
     margin-top: 2.5rem;
     max-width: var(--main-width);
     margin-left: auto;
@@ -3028,7 +3029,7 @@ h1, h2, h3, .post-title, .pub-card-title {
 
 @media (max-width: 600px) {
     .chronicle-row {
-        grid-template-columns: 6.5rem minmax(0, 1fr);
+        grid-template-columns: 6.5rem auto minmax(0, 1fr);
     }
 
     .chronicle-row-title {
@@ -3037,6 +3038,71 @@ h1, h2, h3, .post-title, .pub-card-title {
     }
 
     .chronicle-row-theme {
+        grid-column: 3;
+        grid-row: 1;
         justify-self: end;
     }
+}
+
+.hovmoller {
+    margin: 1.25rem 0;
+    max-width: 100%;
+}
+
+.hovmoller-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.hov-rule {
+    stroke: var(--hairline);
+    stroke-width: 1;
+}
+
+.hov-tick {
+    stroke: var(--hairline);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+}
+
+.hov-row-label,
+.hov-year {
+    fill: var(--secondary);
+    font-size: 11px;
+}
+
+.hov-dot {
+    stroke: var(--theme);
+    stroke-width: 1;
+}
+
+.hov-paper { fill: var(--accent-pine); }
+.hov-talk { fill: var(--accent-ocean); }
+.hov-code { fill: var(--accent-pine-mid); }
+.hov-note { fill: var(--secondary); }
+.hov-milestone { fill: var(--primary); }
+
+.hov-key {
+    stroke: var(--primary);
+    stroke-width: 1.5;
+}
+
+.hov-link:focus-visible circle {
+    stroke-width: 3;
+}
+
+.hov-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--secondary);
+}
+
+.hov-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
 }

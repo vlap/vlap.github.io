@@ -1,0 +1,45 @@
+{{- $pages := . -}}
+{{- if $pages -}}
+{{- $rows := slice "Numerics" "Physics" "Models" "Systems" "AI" "People" -}}
+{{- $W := 720.0 }}{{ $L := 84.0 }}{{ $R := 12.0 }}{{ $T := 8.0 }}{{ $RH := 26.0 }}{{ $B := 26.0 -}}
+{{- $H := add (add $T (mul $RH (float (len $rows)))) $B -}}
+{{- $ymin := 9999 }}{{ $ymax := 0 -}}
+{{- range $pages }}{{ $y := int (substr .Params.entry.date 0 4) }}{{ if lt $y $ymin }}{{ $ymin = $y }}{{ end }}{{ if gt $y $ymax }}{{ $ymax = $y }}{{ end }}{{ end -}}
+{{- $span := float (add (sub $ymax $ymin) 1) -}}
+{{- $plotW := sub (sub $W $L) $R -}}
+{{- $step := 1 }}{{ if gt $span 12.0 }}{{ $step = 2 }}{{ end -}}
+<figure class="hovmoller">
+  <svg class="hovmoller-svg" viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-labelledby="hov-title hov-desc">
+    <title id="hov-title">Chronicle as a Hovmöller diagram</title>
+    <desc id="hov-desc">{{ len $pages }} outputs from {{ $ymin }} to {{ $ymax }}. Time runs left to right. Rows go from numerics at the top to people at the bottom.</desc>
+    {{- range $i, $row := $rows }}
+    {{- $cy := add $T (add (mul $RH (float $i)) (div $RH 2.0)) }}
+    <line class="hov-rule" x1="{{ $L }}" x2="{{ sub $W $R }}" y1="{{ $cy }}" y2="{{ $cy }}"/>
+    <text class="hov-row-label" x="{{ sub $L 8.0 }}" y="{{ $cy }}" text-anchor="end" dominant-baseline="middle">{{ $row }}</text>
+    {{- end }}
+    {{- range $y := seq $ymin $step $ymax }}
+    {{- $x := add $L (mul (div (float (sub $y $ymin)) $span) $plotW) }}
+    <line class="hov-tick" x1="{{ $x }}" x2="{{ $x }}" y1="{{ $T }}" y2="{{ sub $H $B }}"/>
+    <text class="hov-year" x="{{ add $x (div (div $plotW $span) 2.0) }}" y="{{ sub $H 8.0 }}" text-anchor="middle">{{ $y }}</text>
+    {{- end }}
+    {{- range $pages }}
+    {{- $e := .Params.entry }}
+    {{- $ri := -1 }}{{ range $k, $r := $rows }}{{ if eq $r $e.row }}{{ $ri = $k }}{{ end }}{{ end }}
+    {{- if ge $ri 0 }}
+    {{- $yr := int (substr $e.date 0 4) }}
+    {{- $frac := 0.5 }}
+    {{- if ge (len $e.date) 7 }}{{ $m := int (strings.TrimLeft "0" (substr $e.date 5 2)) }}{{ $frac = div (sub (float $m) 0.5) 12.0 }}{{ end }}
+    {{- $cx := add $L (mul (div (add (float (sub $yr $ymin)) $frac) $span) $plotW) }}
+    {{- $cy := add $T (add (mul $RH (float $ri)) (div $RH 2.0)) }}
+    <a class="hov-link" href="{{ .RelPermalink }}" aria-label="{{ $e.date }} · {{ $e.kind }} · {{ .Title }}">
+      <circle class="hov-dot hov-{{ $e.kind }}{{ if $e.key }} hov-key{{ end }}" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="{{ if $e.key }}6{{ else }}4{{ end }}"><title>{{ $e.date }} · {{ .Title }}</title></circle>
+    </a>
+    {{- end }}
+    {{- end }}
+  </svg>
+  <figcaption class="hov-legend">
+    {{- range slice "paper" "talk" "code" "note" "milestone" }}<span class="hov-legend-item"><svg width="10" height="10" aria-hidden="true"><circle class="hov-dot hov-{{ . }}" cx="5" cy="5" r="4"/></svg> {{ . }}</span>{{ end }}
+    <span class="hov-legend-item">larger dot = key output</span>
+  </figcaption>
+</figure>
+{{- end -}}

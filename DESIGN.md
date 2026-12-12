@@ -212,6 +212,7 @@ Controls are compact, keyboard-obvious, `>= 44px` accessible on touch/primary ta
 ### Signature Components
 - **Editorial Masthead & Spherical-Grid Emblem:** Left-aligned `96px` portrait (`fetchpriority="high"`), display name, tagline, and an inline `64x64` spherical-grid & finite-difference stencil emblem (`home-domain-emblem`, `aria-hidden="true"`) themed via `--accent-ocean`, `--accent-pine-mid`, and `--accent-pine`.
 - **Simulation Facade & Progressive Disclosure:** 4:3 `<button type="button" class="sim-facade">` (`480x360` WebP poster, `cubic-bezier(0.22, 1, 0.36, 1)` play-badge scale disabled under `prefers-reduced-motion: reduce`, `replaceChildren(video)` swap) and native `<details class="cv-section-details">` expanding automatically on anchor click, `beforeprint`, and `@media print`.
+- **Chronicle Hovmöller:** build-time inline SVG on home and `/chronicle/`. x = year, six theme rows (Numerics → People), dot colour = kind, larger dot = key output. Each dot links to its entry page. No JavaScript.
 
 ## Do's and Don'ts
 

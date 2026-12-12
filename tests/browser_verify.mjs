@@ -975,7 +975,7 @@ describe("vlap.github.io headless browser verification", () => {
 
   it("achieves WCAG 2.1 AA (>= 4.5:1) computed contrast in light and dark modes across all monograph selectors", async () => {
     const checksByRoute = [
-      ["/", [".home-audience-link", ".home-subtitle", ".log-row-date", ".view-all-link", ".footer .social-icons a"]],
+      ["/", [".home-audience-link", ".home-subtitle", ".view-all-link", ".footer .social-icons a"]],
       ["/work/", [".software-tag", ".sim-spec-pill", ".sim-physics", ".pub-badge-btn"]],
       ["/publications/", [".pub-year-pill", ".pub-year-heading", ".pub-copy-btn", ".pub-bibtex-summary", ".action-pill"]],
       ["/cv/", [".cv-nav-link", ".cv-date-badge", ".cv-download-sublabel", ".cv-download-badge", ".cv-download-badge--primary", ".action-pill"]],
@@ -1172,17 +1172,8 @@ describe("vlap.github.io headless browser verification", () => {
         href: a.getAttribute('href'),
         label: a.getAttribute('aria-label'),
       }));
-      const logRows = [...document.querySelectorAll('.home-posts .log-rows .log-row')].map((row) => {
-        const cs = getComputedStyle(row);
-        return {
-          hasBadge: Boolean(row.querySelector('.kind-badge')),
-          badgeText: row.querySelector('.kind-badge')?.textContent.trim() || '',
-          titleHref: row.querySelector('a.log-row-title-link')?.getAttribute('href') || '',
-          dateText: row.querySelector('time.log-row-date')?.textContent.trim() || '',
-          boxShadow: cs.boxShadow,
-          borderRadius: cs.borderRadius,
-        };
-      });
+      const chronicle = document.querySelector('section.home-chronicle');
+      const fullLink = chronicle?.querySelector('a.view-all-link');
       return {
         hasEmojiBar: Boolean(h1?.querySelector('.symbol-bar')),
         h1Text: h1?.textContent || '',
@@ -1191,8 +1182,11 @@ describe("vlap.github.io headless browser verification", () => {
         footerIcons,
         hasImpactMetrics: Boolean(document.querySelector('.impact-metrics')),
         hasHighlights: Boolean(document.querySelector('.research-highlights')),
-        logHeading: document.querySelector('.home-posts h2')?.textContent.trim() || '',
-        logRows,
+        chronicleHeading: chronicle?.querySelector('h2')?.textContent.trim() || '',
+        hasHovmoller: Boolean(chronicle?.querySelector('figure.hovmoller svg')),
+        fullText: fullLink?.textContent.trim() || '',
+        fullHref: fullLink?.getAttribute('href') || '',
+        hasOldLog: Boolean(document.querySelector('.home-posts')),
       };
     })()`);
     assert.equal(homeCheck.hasEmojiBar, false);
@@ -1209,17 +1203,14 @@ describe("vlap.github.io headless browser verification", () => {
     assert.equal(homeCheck.audienceLinks[1].title, "Hiring");
     assert.ok(homeCheck.audienceLinks[1].href.endsWith("/cv/"));
     assert.equal(homeCheck.audienceLinks[2].title, "Read");
-    assert.ok(homeCheck.audienceLinks[2].href.endsWith("/posts/"));
+    assert.ok(homeCheck.audienceLinks[2].href.endsWith("/chronicle/"));
     assert.equal(homeCheck.footerIcons.length, 6);
     assert.ok(homeCheck.footerIcons.every((i) => i.label && i.label.length > 0));
-    assert.equal(homeCheck.logHeading, "Latest from the Log");
-    assert.ok(homeCheck.logRows.length >= 2 && homeCheck.logRows.length <= 3, `Expected 2..3 Home log rows, got ${homeCheck.logRows.length}`);
-    for (const row of homeCheck.logRows) {
-      assert.ok(row.titleHref.length > 0, "Missing a.log-row-title-link href on Home");
-      assert.match(row.dateText, /^\d{4}-\d{2}-\d{2}$/);
-      assert.equal(row.boxShadow, "none");
-      assert.equal(row.borderRadius, "0px");
-    }
+    assert.equal(homeCheck.chronicleHeading, "Chronicle");
+    assert.equal(homeCheck.hasHovmoller, true);
+    assert.equal(homeCheck.fullText, "Full chronicle \u2192");
+    assert.ok(homeCheck.fullHref.endsWith("/chronicle/"));
+    assert.equal(homeCheck.hasOldLog, false);
 
     await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/cv/`);
     const cvCheck = await cdp.eval(`(() => {
@@ -1382,6 +1373,30 @@ describe("vlap.github.io headless browser verification", () => {
     assert.deepEqual(unicodeHighlight, ["Foo"]);
   });
 
+  it("lays out chronicle rows on two lines at 375px and draws the Hovmoeller diagram", async () => {
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
+    await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/chronicle/`);
+    const rowBox = await cdp.eval(`(() => {
+      const row = document.querySelector('.chronicle-row');
+      const box = (sel) => { const r = row.querySelector(sel).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
+      return { date: box('.chronicle-row-date'), badge: box('.kind-badge'), theme: box('.chronicle-row-theme'), title: box('.chronicle-row-title') };
+    })()`);
+    assert.ok(Math.abs(rowBox.theme.top - rowBox.date.top) <= 2, `Theme must share the date line: ${JSON.stringify(rowBox)}`);
+    assert.ok(Math.abs(rowBox.badge.top - rowBox.date.top) <= 4, `Badge must share the date line: ${JSON.stringify(rowBox)}`);
+    assert.ok(rowBox.title.top > rowBox.date.bottom, `Title must sit below the date line: ${JSON.stringify(rowBox)}`);
+
+    for (const route of ["/", "/chronicle/"]) {
+      await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}${route}`);
+      const hov = await cdp.eval(`(() => {
+        const svg = document.querySelector('figure.hovmoller svg');
+        const r = svg.getBoundingClientRect();
+        return { width: r.width, height: r.height, scrollWidth: document.documentElement.scrollWidth, dots: svg.querySelectorAll('circle.hov-dot').length };
+      })()`);
+      assert.ok(hov.width > 0 && hov.height > 0 && hov.dots > 0, `Hovmoeller not drawn on ${route}`);
+      assert.ok(hov.scrollWidth <= 375, `Hovmoeller overflowed 375px on ${route}`);
+    }
+  });
+
   it("preserves left-aligned monograph header, 720px alignment, clean pill links, modern CSS polish, redirects, and reduced motion", async () => {
     for (const vp of [
       { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false },
@@ -1404,7 +1419,7 @@ describe("vlap.github.io headless browser verification", () => {
             const m = document.querySelector('.main')?.getBoundingClientRect();
             const hiEl = document.querySelector('.home-info');
             const hi = hiEl?.getBoundingClientRect();
-            const hp = document.querySelector('.home-posts')?.getBoundingClientRect();
+            const hp = document.querySelector('.home-chronicle')?.getBoundingClientRect();
             const imgEl = document.querySelector('.home-info-image img');
             const img = imgEl?.getBoundingClientRect();
             const h1 = document.querySelector('.home-info h1');
@@ -1767,7 +1782,7 @@ describe("vlap.github.io headless browser verification", () => {
     );
     assert.ok(homeProse.links[0].href.endsWith("/work/"));
     assert.ok(homeProse.links[1].href.endsWith("/cv/"));
-    assert.ok(homeProse.links[2].href.endsWith("/posts/"));
+    assert.ok(homeProse.links[2].href.endsWith("/chronicle/"));
 
     await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/work/`);
     const workProse = await cdp.eval(`(() => {
@@ -1843,7 +1858,6 @@ describe("vlap.github.io headless browser verification", () => {
 
   it("enforces tabular-nums glyph width invariance and clean CV mobile wrapping across routes", async () => {
     const routesAndSelectors = [
-      ["/", [".log-row-date"]],
       ["/work/", [".sim-spec-pill", ".pub-card-year"]],
       ["/chronicle/", [".chronicle-row-date"]],
       ["/kinds/talk/", [".log-row-date", ".log-kind-pill"]],
