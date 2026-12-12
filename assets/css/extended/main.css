@@ -2979,3 +2979,64 @@ h1, h2, h3, .post-title, .pub-card-title {
 .chronicle-story dd {
     margin: 0 0 1rem;
 }
+
+/* Chronicle feed */
+.chronicle-year {
+    margin: 0 0 2rem 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--hairline);
+}
+
+.chronicle-year h2 {
+    margin: 0 0 0.75rem 0;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--accent-pine-mid);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.chronicle-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chronicle-row {
+    display: grid;
+    grid-template-columns: 6.5rem auto minmax(0, 1fr) auto;
+    gap: 0.35rem 1rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.chronicle-row-date {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
+    white-space: nowrap;
+}
+
+.chronicle-row-theme {
+    font-size: 0.85rem;
+    color: var(--secondary);
+}
+
+@media (max-width: 600px) {
+    .chronicle-row {
+        grid-template-columns: 6.5rem minmax(0, 1fr);
+    }
+
+    .chronicle-row-title {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .chronicle-row-theme {
+        justify-self: end;
+    }
+}

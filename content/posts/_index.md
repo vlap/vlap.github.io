@@ -1,5 +1,6 @@
 ---
 title: "Log"
-aliases:
-  - "/archives/"
+build:
+  render: never
+  list: always
 ---

@@ -1,0 +1,11 @@
+<ol class="chronicle-rows">
+  {{- range . }}
+  {{- $e := .Params.entry }}
+  <li class="chronicle-row">
+    <time class="chronicle-row-date" datetime="{{ $e.date }}">{{ $e.date }}</time>
+    <span class="kind-badge">{{ $e.kind }}</span>
+    <a class="chronicle-row-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    <span class="chronicle-row-theme">{{ $e.row }}</span>
+  </li>
+  {{- end }}
+</ol>

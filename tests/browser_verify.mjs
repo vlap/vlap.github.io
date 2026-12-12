@@ -728,7 +728,7 @@ describe("vlap.github.io headless browser verification", () => {
       "/cv/",
       "/cv/presentations/",
       "/cv/trainings/",
-      "/posts/",
+      "/chronicle/",
       "/kinds/",
       "/kinds/note/",
       "/kinds/talk/",
@@ -981,7 +981,8 @@ describe("vlap.github.io headless browser verification", () => {
       ["/cv/", [".cv-nav-link", ".cv-date-badge", ".cv-download-sublabel", ".cv-download-badge", ".cv-download-badge--primary", ".action-pill"]],
       ["/cv/presentations/", [".cv-link", ".action-pill", ".action-pill--primary"]],
       ["/cv/trainings/", [".cv-skills-tag", ".cv-date-badge"]],
-      ["/posts/", [".log-kind-pill.active", ".log-kind-pill:not(.active)", ".log-row-date", ".post-tag"]],
+      ["/chronicle/", [".chronicle-year h2", ".chronicle-row-date", ".kind-badge", ".chronicle-row-theme"]],
+      ["/kinds/talk/", [".log-kind-pill.active", ".log-kind-pill:not(.active)", ".log-row-date"]],
       ["/tags/", [".terms-tags a", "h1"]],
       ["/tags/hpc/", [".log-row-date", ".post-tag"]],
       ["/categories/", ["h1", "#menu a", ".footer .social-icons a"]],
@@ -1200,7 +1201,7 @@ describe("vlap.github.io headless browser verification", () => {
     assert.equal(homeCheck.hasHighlights, false);
     assert.deepEqual(
       homeCheck.navItems.map((n) => n.name),
-      ["Work", "Log", "CV"],
+      ["Work", "Chronicle", "CV"],
     );
     assert.equal(homeCheck.audienceLinks.length, 3);
     assert.equal(homeCheck.audienceLinks[0].title, "Collaborate");
@@ -1502,7 +1503,8 @@ describe("vlap.github.io headless browser verification", () => {
         ['/about/', '/'],
         ['/contact/', '/'],
         ['/software/', '/work/'],
-        ['/archives/', '/posts/'],
+        ['/archives/', '/chronicle/'],
+        ['/posts/', '/chronicle/'],
       ]) {
         const res = await fetch(src);
         const html = await res.text();
@@ -1518,7 +1520,8 @@ describe("vlap.github.io headless browser verification", () => {
       ["/about/", `${serverObj.baseUrl}/`],
       ["/contact/", `${serverObj.baseUrl}/`],
       ["/software/", `${serverObj.baseUrl}/work/`],
-      ["/archives/", `${serverObj.baseUrl}/posts/`],
+      ["/archives/", `${serverObj.baseUrl}/chronicle/`],
+      ["/posts/", `${serverObj.baseUrl}/chronicle/`],
     ]) {
       const info = redirectAndMissing.redirects[src];
       assert.equal(info.status, 200);
@@ -1842,7 +1845,8 @@ describe("vlap.github.io headless browser verification", () => {
     const routesAndSelectors = [
       ["/", [".log-row-date"]],
       ["/work/", [".sim-spec-pill", ".pub-card-year"]],
-      ["/posts/", [".log-row-date", ".log-kind-pill"]],
+      ["/chronicle/", [".chronicle-row-date"]],
+      ["/kinds/talk/", [".log-row-date", ".log-kind-pill"]],
       ["/cv/", [".cv-date-badge", ".cv-download-badge"]],
       ["/publications/", [".pub-year-pill", ".pub-card-year", ".pub-year-heading", ".pub-metrics-intro"]],
     ];
@@ -1944,7 +1948,7 @@ describe("vlap.github.io headless browser verification", () => {
   it("enforces action pill containment, zero overlap, and >= 3.5px gap without clipping across viewports", async () => {
     const routeContainers = [
       ["/work/", [".software-tags", ".sim-specs", ".pub-card-actions"]],
-      ["/posts/", [".log-kind-filter", ".entry-tags"]],
+      ["/kinds/talk/", [".log-kind-filter"]],
       ["/cv/", [".cv-nav-bar"]],
       ["/cv/presentations/", [".cv-item-actions"]],
       ["/cv/trainings/", [".cv-skills"]],
@@ -2134,7 +2138,7 @@ describe("vlap.github.io headless browser verification", () => {
       "/cv/",
       "/cv/presentations/",
       "/cv/trainings/",
-      "/posts/",
+      "/chronicle/",
       "/kinds/",
       "/kinds/note/",
       "/kinds/talk/",

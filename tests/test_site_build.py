@@ -118,7 +118,7 @@ def _find_qualified_rules(rules: list, selector_predicate) -> list:
 
 def test_hugo_build_succeeds_cleanly(built_site: Path) -> None:
     """Verify core pages and CSS bundle exist after clean Hugo build."""
-    for rel in ["index.html", "work/index.html", "posts/index.html", "publications/index.html", "cv/index.html"]:
+    for rel in ["index.html", "work/index.html", "chronicle/index.html", "publications/index.html", "cv/index.html"]:
         assert (built_site / rel).is_file(), f"Missing built page: {rel}"
 
 
@@ -341,10 +341,7 @@ def test_r3_images_dimensions_and_lcp_priority(built_site: Path) -> None:
         assert img.get("height") == "360"
         assert img.get("loading") == "lazy"
 
-    for rel in (
-        "posts/index.html",
-        "posts/2026-06-15-neural-surrogates-shallow-water-equations/index.html",
-    ):
+    for rel in ("posts/2026-06-15-neural-surrogates-shallow-water-equations/index.html",):
         soup = BeautifulSoup((built_site / rel).read_text(encoding="utf-8"), "lxml")
         cover_img = soup.select_one("figure.entry-cover img")
         assert cover_img is not None, f"Missing figure.entry-cover img on {rel}"
@@ -534,9 +531,9 @@ def test_hugo_toml_nav_social_and_post_chrome(
     menu_main = sorted(cfg.get("menu", {}).get("main", []), key=lambda m: m.get("weight", 0))
     assert [(m.get("name"), m.get("url")) for m in menu_main] == [
         ("Work", "/work/"),
-        ("Log", "/posts/"),
+        ("Chronicle", "/chronicle/"),
         ("CV", "/cv/"),
-    ], f"Expected exact 3-item menu (Work, Log, CV), got {menu_main}"
+    ], f"Expected exact 3-item menu (Work, Chronicle, CV), got {menu_main}"
     weights = [m.get("weight") for m in menu_main]
     assert len(weights) == len(set(weights)), f"Duplicate menu.main weights: {weights}"
 
@@ -580,11 +577,11 @@ def test_hugo_toml_nav_social_and_post_chrome(
         assert soup.find("a", href=re.compile(r"/tools/")) is None, f"Dead /tools/ link found on {rel}"
         nav_items = [(a.get_text(strip=True), a.get("href")) for a in soup.select("#menu a")]
         assert len(nav_items) == 3, f"Expected 3 nav items on {rel}, got {nav_items}"
-        assert [name for name, _ in nav_items] == ["Work", "Log", "CV"], (
+        assert [name for name, _ in nav_items] == ["Work", "Chronicle", "CV"], (
             f"Unexpected nav names on {rel}: {nav_items}"
         )
         assert nav_items[0][1].endswith("/work/")
-        assert nav_items[1][1].endswith("/posts/")
+        assert nav_items[1][1].endswith("/chronicle/")
         assert nav_items[2][1].endswith("/cv/")
 
         footer_links = soup.select("footer.footer .social-icons a")
@@ -904,7 +901,7 @@ def test_heading_hierarchy_no_skipped_levels(
     for expected in (
         "index.html",
         "work/index.html",
-        "posts/index.html",
+        "chronicle/index.html",
         "publications/index.html",
         "cv/index.html",
         "cv/presentations/index.html",
@@ -1309,6 +1306,7 @@ def test_step2_drafts_kinds_and_backfilled_talks(built_site: Path) -> None:
     for rel in (
         "posts/index.html",
         "archives/index.html",
+        "chronicle/index.html",
         "kinds/index.html",
         "kinds/note/index.html",
         "kinds/talk/index.html",
@@ -1408,7 +1406,8 @@ def test_m3_redirects_and_removed_pages(built_site: Path) -> None:
         "about/index.html": ("https://vlap.github.io/", "/"),
         "contact/index.html": ("https://vlap.github.io/", "/"),
         "software/index.html": ("https://vlap.github.io/work/", "/work/"),
-        "archives/index.html": ("https://vlap.github.io/posts/", "/posts/"),
+        "archives/index.html": ("https://vlap.github.io/chronicle/", "/chronicle/"),
+        "posts/index.html": ("https://vlap.github.io/chronicle/", "/chronicle/"),
     }
     for rel, targets in expected_redirects.items():
         html_path = built_site / rel
@@ -1557,34 +1556,33 @@ def test_m3_publications_metrics_intro(built_site: Path) -> None:
 
 
 def test_m3_log_kind_filters_badges_and_linkedin_probe(built_site: Path) -> None:
-    """Verify /posts/ Log heading, kind filter pills, kind badges, and optional linkedin: front matter."""
-    log_soup = BeautifulSoup((built_site / "posts" / "index.html").read_text(encoding="utf-8"), "lxml")
+    """Verify /chronicle/ heading and badges, /kinds/ filter pills, and optional linkedin: front matter."""
+    log_soup = BeautifulSoup((built_site / "chronicle" / "index.html").read_text(encoding="utf-8"), "lxml")
     h1 = log_soup.select_one("header.page-header h1")
-    assert h1 is not None and h1.get_text(strip=True) == "Log"
+    assert h1 is not None and h1.get_text(strip=True) == "Chronicle"
 
-    filter_links = log_soup.select(".log-kind-filter a")
-    assert len(filter_links) >= 3, f"Expected kind filter links on /posts/, got {filter_links}"
-    filter_hrefs = [a.get("href") or "" for a in filter_links]
-    assert any(h.endswith("/posts/") for h in filter_hrefs)
+    entries = log_soup.select(".chronicle-rows .chronicle-row")
+    assert len(entries) == len(_chronicle_entries())
+    for entry in entries:
+        assert entry.select_one(".kind-badge") is not None, "Expected .kind-badge on chronicle row"
+        title_link = entry.select_one("a.chronicle-row-title")
+        assert title_link is not None and (title_link.get("href") or "").strip()
+        date_el = entry.select_one("time.chronicle-row-date")
+        assert date_el is not None and re.match(r"^\d{4}(-\d{2}(-\d{2})?)?$", date_el.get_text(strip=True)), (
+            "Expected YYYY[-MM[-DD]] date in time.chronicle-row-date"
+        )
+
+    kinds_soup = BeautifulSoup((built_site / "kinds" / "talk" / "index.html").read_text(encoding="utf-8"), "lxml")
+    filter_hrefs = [a.get("href") or "" for a in kinds_soup.select(".log-kind-filter a")]
+    assert len(filter_hrefs) >= 3, f"Expected kind filter links on /kinds/talk/, got {filter_hrefs}"
+    assert any(h.endswith("/chronicle/") for h in filter_hrefs)
     assert any(h.endswith("/kinds/note/") for h in filter_hrefs)
     assert any(h.endswith("/kinds/talk/") for h in filter_hrefs)
 
-    entries = log_soup.select(".log-rows .log-row")
-    assert len(entries) == 3, f"Expected 3 published Log entries on /posts/, got {len(entries)}"
-    # Max 3 tags per post (frontmatter and rendered list/single pages)
+    # Max 3 tags per post (frontmatter)
     for md_path in sorted((REPO_ROOT / "content" / "posts").glob("*.md")):
         fm, _ = _parse_front_matter(md_path)
         assert len(fm.get("tags") or []) <= 3, f"{md_path.name} exceeds 3-tag cap: {fm.get('tags')}"
-    for entry in entries:
-        assert len(entry.select(".entry-tags a.post-tag")) <= 3, "Log list row exceeds 3 tags"
-        title_link = entry.select_one("a.log-row-title-link")
-        assert title_link is not None and (title_link.get("href") or "").strip(), (
-            "Expected a.log-row-title-link on Log list entry"
-        )
-        date_el = entry.select_one("time.log-row-date")
-        assert date_el is not None and re.match(r"^\d{4}-\d{2}-\d{2}$", date_el.get_text(strip=True)), (
-            "Expected ISO date in time.log-row-date on Log list entry"
-        )
 
     # Single post without linkedin: must not render .post-linkedin-link, and must show .kind-badge + <= 3 tags
     note_soup = BeautifulSoup(
@@ -2174,8 +2172,7 @@ def test_kinds_terms_list_entries_once(built_site: Path) -> None:
     hrefs = [a["href"] for a in soup.select("main a[href*='/chronicle/'], main a[href*='/posts/']")
              if "/kinds/" not in a["href"]]
     assert hrefs and any("/chronicle/" in h for h in hrefs)
-    # "/posts/" alone is the unfiltered "all" filter pill, not an essay entry.
-    assert not any("/posts/" in h and not h.rstrip("/").endswith("/posts") for h in hrefs), "essays must not carry kinds terms"
+    assert not any("/posts/" in h for h in hrefs), "essays must not carry kinds terms"
     assert len(hrefs) == len(set(hrefs))
     assert (built_site / "rows" / "numerics" / "index.html").is_file()
 
@@ -2230,3 +2227,25 @@ def test_fixture_build_with_empty_chronicle(entries):
         assert (work / "out" / "index.html").is_file()
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def test_chronicle_list_has_every_entry_once_grouped_by_year(built_site: Path) -> None:
+    soup = BeautifulSoup((built_site / "chronicle" / "index.html").read_text(encoding="utf-8"), "lxml")
+    hrefs = [a["href"] for a in soup.select("main .chronicle-year .chronicle-row a.chronicle-row-title")]
+    expected = [f"/chronicle/{e['id']}/" for e in _chronicle_entries()]
+    assert sorted(h.split("vlap.github.io")[-1] for h in hrefs) == sorted(expected)
+    years = [h.get_text(strip=True) for h in soup.select("main .chronicle-year > h2")]
+    assert years == sorted(set(years), reverse=True)
+
+
+def test_posts_and_archives_redirect_to_chronicle(built_site: Path) -> None:
+    for path in ("posts/index.html", "archives/index.html"):
+        raw = (built_site / path).read_text(encoding="utf-8")
+        assert _is_meta_refresh_redirect(raw), path
+        assert "/chronicle/" in raw, path
+    assert (built_site / "posts" / "2026-06-15-neural-surrogates-shallow-water-equations" / "index.html").is_file()
+
+
+def test_chronicle_rss_has_one_item_per_entry(built_site: Path) -> None:
+    root = ET.fromstring((built_site / "chronicle" / "index.xml").read_text(encoding="utf-8"))
+    assert len(root.findall("./channel/item")) == len(_chronicle_entries())
