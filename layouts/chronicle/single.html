@@ -28,9 +28,13 @@
   {{- end }}
   <div class="action-pill-row">
     {{- with $essay }}<a class="action-pill action-pill--primary" href="{{ .RelPermalink }}">Talk page &rarr;</a>{{ end }}
-    {{- with $links.url }}<a class="action-pill" href="{{ . }}">Link &#8599;</a>{{ end }}
+    {{- with $links.url }}
+      {{- if hasPrefix . site.BaseURL }}<a class="action-pill action-pill--primary" href="{{ printf "/%s" (strings.TrimPrefix site.BaseURL .) | relLangURL }}">Essay &rarr;</a>
+      {{- else }}<a class="action-pill" href="{{ . }}">Link &#8599;</a>{{ end }}
+    {{- end }}
     {{- with $links.doi }}<a class="action-pill" href="https://doi.org/{{ . }}" rel="noopener">DOI &#8599;</a>{{ end }}
     {{- with $links.repo }}<a class="action-pill" href="{{ . }}" rel="noopener">Code &#8599;</a>{{ end }}
+    {{- with $links.bib }}{{ if in . "://" }}<a class="action-pill" href="{{ . }}" rel="noopener">BibTeX &#8599;</a>{{ end }}{{ end }}
     {{- with $links.slides }}<a class="action-pill" href="{{ . }}" rel="noopener">Slides &#8599;</a>{{ end }}
   </div>
   <p><a class="view-all-link" href="{{ "/chronicle/" | relLangURL }}">&larr; Chronicle</a></p>

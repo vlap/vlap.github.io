@@ -81,7 +81,7 @@ keywords = ["Vladimir Lapin", "Climate Modelling", "HPC Engineering", "Applied M
     [[params.socialIcons]]
         name = "rss"
         title = "RSS"
-        url = "/index.xml"
+        url = "/chronicle/index.xml"
 
 [taxonomies]
     tag = "tags"

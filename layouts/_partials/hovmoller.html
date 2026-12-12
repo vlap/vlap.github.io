@@ -33,6 +33,7 @@
     {{- $cx := add $L (mul (div (add (float (sub $yr $ymin)) $frac) $span) $plotW) }}
     {{- $cy := add $T (add (mul $RH (float $ri)) (div $RH 2.0)) }}
     <a class="hov-link" href="{{ .RelPermalink }}" aria-label="{{ $e.date }} · {{ $e.kind }} · {{ .Title }}">
+      <circle class="hov-hit" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="12"/>
       <circle class="hov-dot hov-{{ $e.kind }}{{ if $e.key }} hov-key{{ end }}" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="{{ if $e.key }}6{{ else }}4{{ end }}"><title>{{ $e.date }} · {{ .Title }}</title></circle>
     </a>
     {{- end }}

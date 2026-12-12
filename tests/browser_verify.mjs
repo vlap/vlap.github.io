@@ -1718,7 +1718,7 @@ describe("vlap.github.io headless browser verification", () => {
     );
     for (const r of talkRows) {
       assert.equal(r.hasBadge, true);
-      assert.match(r.dateText, /^\d{4}-\d{2}-\d{2}$/);
+      assert.match(r.dateText, /^\d{4}(-\d{2}){0,2}$/); // entry date keeps its own precision
       assert.equal(r.boxShadow, "none");
       assert.equal(r.borderRadius, "0px");
     }

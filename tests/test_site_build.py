@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import shutil
@@ -544,7 +545,7 @@ def test_hugo_toml_nav_social_and_post_chrome(
         ("linkedin", "https://linkedin.com/in/vladimir-lapin"),
         ("googlescholar", "https://scholar.google.com/citations?user=ZVQF-ggAAAAJ&hl=en"),
         ("orcid", "https://orcid.org/0000-0001-7302-8539"),
-        ("rss", "/index.xml"),
+        ("rss", "/chronicle/index.xml"),
     ], f"Unexpected socialIcons config: {social_icons}"
 
     post_pages = [
@@ -592,7 +593,7 @@ def test_hugo_toml_nav_social_and_post_chrome(
         assert "linkedin.com/in/vladimir-lapin" in footer_hrefs[2]
         assert "scholar.google.com" in footer_hrefs[3]
         assert "orcid.org" in footer_hrefs[4]
-        assert footer_hrefs[5].endswith("/index.xml")
+        assert footer_hrefs[5].endswith("/chronicle/index.xml")
         assert all(a.get("aria-label") for a in footer_links), f"Missing aria-label on footer social link in {rel}"
 
 
@@ -2206,6 +2207,8 @@ def test_fixture_build_with_empty_chronicle(entries):
     try:
         assert (work / "out" / "chronicle" / "index.html").is_file()
         assert (work / "out" / "index.html").is_file()
+        home = BeautifulSoup((work / "out" / "index.html").read_text(encoding="utf-8"), "lxml")
+        assert home.select_one("section.home-chronicle") is None
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -2235,6 +2238,88 @@ def test_chronicle_rss_has_one_item_per_entry(built_site: Path) -> None:
 ROWS = ["Numerics", "Physics", "Models", "Systems", "AI", "People"]
 
 
+def test_posts_rss_feed_lists_published_essays(built_site: Path) -> None:
+    root = ET.fromstring((built_site / "posts" / "index.xml").read_text(encoding="utf-8"))
+    links = [el.text or "" for el in root.findall("./channel/item/link")]
+    assert len(links) == len(_published_essays()), links
+    for slug in _published_essays():
+        assert any(link.endswith(f"/posts/{slug}/") for link in links), slug
+
+
+def _published_essays() -> list[str]:
+    slugs = []
+    for md in sorted((REPO_ROOT / "content" / "posts").glob("*.md")):
+        if md.name == "_index.md":
+            continue
+        front, _ = _parse_front_matter(md)
+        if not front.get("draft"):
+            slugs.append(md.stem)
+    return slugs
+
+
+def test_every_published_essay_is_linked_from_a_chronicle_entry(built_site: Path) -> None:
+    linked = set()
+    for entry in _chronicle_entries():
+        soup = BeautifulSoup((built_site / "chronicle" / entry["id"] / "index.html").read_text(encoding="utf-8"), "lxml")
+        linked.update(a["href"] for a in soup.select("article.chronicle-entry a.action-pill"))
+    for slug in _published_essays():
+        assert any(h.endswith(f"/posts/{slug}/") for h in linked), f"orphan essay: {slug}"
+
+
+def test_entry_pages_have_meta_description(built_site: Path) -> None:
+    def desc(entry_id: str) -> str:
+        soup = BeautifulSoup((built_site / "chronicle" / entry_id / "index.html").read_text(encoding="utf-8"), "lxml")
+        return soup.select_one("meta[name=description]")["content"]
+    assert desc("2014-04-egu2014") == "EGU2014, Vienna \u00b7 talk \u00b7 Physics"
+    no_event = next(e for e in _chronicle_entries() if not e.get("event"))
+    assert desc(no_event["id"]) == f"{no_event['kind']} \u00b7 {no_event['row']}"
+
+
+def test_taxonomy_list_shows_entry_date_not_invented_day(built_site: Path) -> None:
+    entries = {e["id"]: e for e in _chronicle_entries()}
+    soup = BeautifulSoup((built_site / "kinds" / "talk" / "index.html").read_text(encoding="utf-8"), "lxml")
+    rows = soup.select("article.log-row")
+    assert rows
+    for row in rows:
+        entry_id = row.select_one("a.log-row-title-link")["href"].rstrip("/").rsplit("/", 1)[-1]
+        assert row.select_one("time.log-row-date").get_text(strip=True) == entries[entry_id]["date"]
+
+
+def test_fixture_build_internal_essay_pill_and_bib_handling():
+    essay = dict(PLAIN_ENTRY, id="2014-10-a", links={
+        "url": "https://vlap.github.io/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/",
+        "bib": "lapin2014"})
+    ext = dict(PLAIN_ENTRY, id="2014-11-b", links={"url": "https://example.org/x", "bib": "https://example.org/x.bib"})
+    work = _build_with_chronicle([essay, ext])
+    try:
+        a = BeautifulSoup((work / "out" / "chronicle" / "2014-10-a" / "index.html").read_text(encoding="utf-8"), "lxml")
+        pills = {p.get_text(strip=True): p["href"] for p in a.select("article.chronicle-entry a.action-pill")}
+        assert pills == {"Essay \u2192": "/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/"}
+        assert a.select_one("a.action-pill--primary") is not None
+        b = BeautifulSoup((work / "out" / "chronicle" / "2014-11-b" / "index.html").read_text(encoding="utf-8"), "lxml")
+        pills = {p.get_text(strip=True): p["href"] for p in b.select("article.chronicle-entry a.action-pill")}
+        assert pills == {"Link \u2197": "https://example.org/x", "BibTeX \u2197": "https://example.org/x.bib"}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def test_fixture_build_current_month_and_year_entries_are_built():
+    today = datetime.date.today()
+    month = dict(PLAIN_ENTRY, id="now-month", date=today.strftime("%Y-%m"))
+    year = dict(PLAIN_ENTRY, id="now-year", date=today.strftime("%Y"))
+    future = dict(PLAIN_ENTRY, id="far-future", date=f"{today.year + 2}-03")
+    work = _build_with_chronicle([PLAIN_ENTRY, month, year, future])
+    try:
+        assert (work / "out" / "chronicle" / "now-month" / "index.html").is_file()
+        assert (work / "out" / "chronicle" / "now-year" / "index.html").is_file()
+        assert not (work / "out" / "chronicle" / "far-future").exists()
+        rss = ET.fromstring((work / "out" / "chronicle" / "index.xml").read_text(encoding="utf-8"))
+        assert len(rss.findall("./channel/item")) == 3
+        assert "now-month" in (work / "out" / "sitemap.xml").read_text(encoding="utf-8")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def test_hovmoller_has_one_dot_per_entry(built_site: Path) -> None:
     entries = _chronicle_entries()
     for page in ("index.html", "chronicle/index.html"):
@@ -2243,6 +2328,11 @@ def test_hovmoller_has_one_dot_per_entry(built_site: Path) -> None:
         assert svg is not None, page
         assert svg.get("role") == "group" and svg.get("aria-labelledby"), page
         assert len(svg.select("a.hov-link circle.hov-dot")) == len(entries), page
+        hits = svg.select("a.hov-link circle.hov-hit")
+        assert len(hits) == len(entries), page
+        for hit in hits:
+            assert float(hit["r"]) == 12 and "hov-dot" not in hit.get("class", []), page
+            assert hit.find_next_sibling("circle", class_="hov-dot") is not None, page
         assert [t.get_text(strip=True) for t in svg.select("text.hov-row-label")] == ROWS, page
         scroller = soup.select_one("figure.hovmoller .hov-scroll")
         assert scroller is not None and scroller.get("tabindex") == "0" and scroller.get("aria-label"), page

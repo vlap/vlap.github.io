@@ -3098,7 +3098,12 @@ h1, h2, h3, .post-title, .pub-card-title {
     stroke-width: 1.5;
 }
 
-.hov-link:focus-visible circle {
+.hov-hit {
+    fill: transparent;
+    pointer-events: all;
+}
+
+.hov-link:focus-visible .hov-dot {
     stroke-width: 3;
 }
 

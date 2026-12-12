@@ -78,7 +78,11 @@
   {{- $isHidden := (.Param "cover.hiddenInList") | default (.Param "cover.hidden") | default false }}
   {{- partial "cover.html" (dict "cxt" . "IsSingle" false "IsFirst" (eq $index 0) "isHidden" $isHidden) }}
   <div class="log-row-meta">
-    <time class="log-row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+    {{- with .Params.entry }}
+    <time class="log-row-date" datetime="{{ .date }}">{{ .date }}</time>
+    {{- else }}
+    <time class="log-row-date" datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006-01-02" }}</time>
+    {{- end }}
     {{- with (.GetTerms "kinds") }}
     <div class="entry-kinds">
       {{- range . }}

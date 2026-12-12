@@ -1,6 +1,7 @@
 ---
-title: "Log"
+title: "Essays"
 build:
-  render: never
+  render: always
   list: always
+outputs: ["RSS"]
 ---
