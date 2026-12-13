@@ -11,7 +11,7 @@
   <div class="home-posts-header">
     <h2 id="home-chronicle-heading" class="section-title">Chronicle</h2>
   </div>
-  {{- partial "hovmoller.html" $entries }}
+  {{- partial "hovmoller.html" (dict "pages" $entries "link" true) }}
   {{- with first 3 (where $entries.ByDate.Reverse "Params.entry.key" true) }}{{ partial "chronicle_rows.html" . }}{{ end }}
   <div class="home-posts-footer">
     <a class="view-all-link" href="{{ "/chronicle/" | relLangURL }}">Full chronicle &rarr;</a>

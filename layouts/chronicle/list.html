@@ -3,7 +3,7 @@
   <h1>{{ .Title }}</h1>
   {{- with .Description }}<div class="page-description">{{ . }}</div>{{ end }}
 </header>
-{{- partial "hovmoller.html" .RegularPages }}
+{{- partial "hovmoller.html" (dict "pages" .RegularPages "link" false) }}
 {{- range .RegularPages.ByDate.Reverse.GroupByDate "2006" }}
 <section class="chronicle-year" aria-labelledby="year-{{ .Key }}">
   <h2 id="year-{{ .Key }}">{{ .Key }}</h2>

@@ -1183,7 +1183,7 @@ describe("vlap.github.io headless browser verification", () => {
         hasImpactMetrics: Boolean(document.querySelector('.impact-metrics')),
         hasHighlights: Boolean(document.querySelector('.research-highlights')),
         chronicleHeading: chronicle?.querySelector('h2')?.textContent.trim() || '',
-        hasHovmoller: Boolean(chronicle?.querySelector('figure.hovmoller svg')),
+        hasHovmoller: Boolean(chronicle?.querySelector('figure.hovmoller img')),
         fullText: fullLink?.textContent.trim() || '',
         fullHref: fullLink?.getAttribute('href') || '',
         hasOldLog: Boolean(document.querySelector('.home-posts')),
@@ -1388,14 +1388,15 @@ describe("vlap.github.io headless browser verification", () => {
     for (const route of ["/", "/chronicle/"]) {
       await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}${route}`);
       const hov = await cdp.eval(`(() => {
-        const svg = document.querySelector('figure.hovmoller svg');
-        const r = svg.getBoundingClientRect();
-        const label = svg.querySelector('text.hov-row-label');
-        const scroller = svg.closest('.hov-scroll');
-        const scale = r.width / svg.viewBox.baseVal.width;
-        return { width: r.width, height: r.height, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth, dots: svg.querySelectorAll('circle.hov-dot').length, labelPx: parseFloat(getComputedStyle(label).fontSize) * scale, scrollable: scroller.scrollWidth > scroller.clientWidth, focusable: scroller.tabIndex === 0 };
+        const fig = document.querySelector('figure.hovmoller');
+        const img = fig.querySelector('.hov-plot img');
+        const r = img.getBoundingClientRect();
+        const label = fig.querySelector('.hov-rows li');
+        const scroller = fig.querySelector('.hov-scroll');
+        const link = fig.querySelector('a.hov-figure-link');
+        return { width: r.width, height: r.height, loaded: img.complete && img.naturalWidth > 0, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth, dots: fig.querySelectorAll('.hov-dot').length, labelPx: parseFloat(getComputedStyle(label).fontSize), scrollable: scroller.scrollWidth > scroller.clientWidth, focusable: link ? link.tabIndex === 0 : scroller.tabIndex === 0 };
       })()`);
-      assert.ok(hov.width > 0 && hov.height > 0 && hov.dots > 0, `Hovmoeller not drawn on ${route}`);
+      assert.ok(hov.width > 0 && hov.height > 0 && hov.loaded && hov.dots > 0, `Hovmoeller not drawn on ${route}`);
       assert.ok(hov.scrollWidth <= 375 && hov.bodyScrollWidth <= 375, `Page overflowed 375px on ${route}`);
       assert.ok(hov.labelPx >= 9, `Hovmoeller label renders at ${hov.labelPx}px on ${route}`);
       assert.ok(hov.scrollable && hov.focusable, `Hovmoeller must scroll and be focusable on ${route}`);

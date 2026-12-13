@@ -1479,7 +1479,7 @@ def test_m3_home_audience_links_and_log_threshold(built_site: Path) -> None:
     assert section is not None, "Expected section.home-chronicle on Home"
     heading = section.select_one("h2")
     assert heading is not None and heading.get_text(strip=True) == "Chronicle"
-    assert section.select_one("figure.hovmoller svg") is not None
+    assert section.select_one("figure.hovmoller img") is not None
     full = section.select_one("a.view-all-link")
     assert full is not None and full.get_text(strip=True) == "Full chronicle \u2192" and full["href"].endswith("/chronicle/")
     assert home_soup.select_one(".home-posts") is None
@@ -2159,7 +2159,7 @@ def test_kinds_terms_list_entries_once(built_site: Path) -> None:
     assert (built_site / "rows" / "numerics" / "index.html").is_file()
 
 
-def _build_with_chronicle(entries) -> Path:
+def _build_with_chronicle_raw(entries, keep_hovmoller=False):
     work = Path(tempfile.mkdtemp(prefix="_tmp_hugo_fixture_", dir=REPO_ROOT))
     ignore = shutil.ignore_patterns("public", "resources", ".git", "_tmp_*", "node_modules")
     shutil.copytree(REPO_ROOT, work / "site", ignore=ignore)
@@ -2168,8 +2168,15 @@ def _build_with_chronicle(entries) -> Path:
         data.unlink(missing_ok=True)
     else:
         data.write_text(yaml.safe_dump(entries, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    if not keep_hovmoller:
+        (work / "site" / "data" / "hovmoller.yaml").unlink(missing_ok=True)
     proc = subprocess.run(["hugo", "--gc", "--minify", "-d", str(work / "out")],
                           cwd=str(work / "site"), capture_output=True, text=True, check=False)
+    return proc, work
+
+
+def _build_with_chronicle(entries) -> Path:
+    proc, work = _build_with_chronicle_raw(entries)
     combined = f"{proc.stdout}\n{proc.stderr}"
     assert proc.returncode == 0 and "WARN" not in combined and "ERROR" not in combined, combined
     return work
@@ -2235,7 +2242,6 @@ def test_chronicle_rss_has_one_item_per_entry(built_site: Path) -> None:
     assert len(root.findall("./channel/item")) == len(_chronicle_entries())
 
 
-ROWS = ["Numerics", "Physics", "Models", "Systems", "AI", "People"]
 
 
 def test_posts_rss_feed_lists_published_essays(built_site: Path) -> None:
@@ -2320,27 +2326,46 @@ def test_fixture_build_current_month_and_year_entries_are_built():
         shutil.rmtree(work, ignore_errors=True)
 
 
-def test_hovmoller_has_one_dot_per_entry(built_site: Path) -> None:
-    entries = _chronicle_entries()
-    for page in ("index.html", "chronicle/index.html"):
-        soup = BeautifulSoup((built_site / page).read_text(encoding="utf-8"), "lxml")
-        svg = soup.select_one("figure.hovmoller svg")
-        assert svg is not None, page
-        assert svg.get("role") == "group" and svg.get("aria-labelledby"), page
-        assert len(svg.select("a.hov-link circle.hov-dot")) == len(entries), page
-        hits = svg.select("a.hov-link circle.hov-hit")
-        assert len(hits) == len(entries), page
-        for hit in hits:
-            assert float(hit["r"]) == 12 and "hov-dot" not in hit.get("class", []), page
-            assert hit.find_next_sibling("circle", class_="hov-dot") is not None, page
-        assert [t.get_text(strip=True) for t in svg.select("text.hov-row-label")] == ROWS, page
-        scroller = soup.select_one("figure.hovmoller .hov-scroll")
-        assert scroller is not None and scroller.get("tabindex") == "0" and scroller.get("aria-label"), page
-        for link in svg.select("a.hov-link"):
-            assert "/chronicle/" in link["href"] and link.get("aria-label"), page
-        _, _, width, height = (float(v) for v in svg["viewbox"].split())
-        for dot in svg.select("circle.hov-dot"):
-            assert 0 < float(dot["cx"]) < width and 0 < float(dot["cy"]) < height, page
+DISPLAY_ROWS = ["Teams & adoption", "AI & agents", "Forecast systems", "Climate models",
+                "Ocean & ice physics", "Maths & numerics"]
+
+
+def test_hovmoller_chronicle_has_one_dot_link_per_entry(built_site: Path) -> None:
+    soup = BeautifulSoup((built_site / "chronicle" / "index.html").read_text(encoding="utf-8"), "lxml")
+    fig = soup.select_one("figure.hovmoller")
+    assert fig.select_one(".hov-plot img[src$='/images/chronicle/hovmoller.svg']")
+    dots = fig.select("a.hov-dot")
+    assert len(dots) == len(_chronicle_entries())
+    assert all(d.get("aria-label") and d.get("title") and "/chronicle/" in d["href"] for d in dots)
+    assert [li.get_text(strip=True) for li in fig.select("ol.hov-rows li")] == DISPLAY_ROWS
+    assert "quieter" in fig.select_one("figcaption").get_text() and "not yet catalogued" in fig.get_text()
+    widths = [float(m["style"].split("width:")[1].rstrip("%;")) for m in fig.select(".hov-mask")]
+    assert widths and min(widths) >= 10, widths  # narrow masks stay hatched but unlabelled
+
+
+def test_hovmoller_home_is_one_link(built_site: Path) -> None:
+    soup = BeautifulSoup((built_site / "index.html").read_text(encoding="utf-8"), "lxml")
+    fig = soup.select_one("section.home-chronicle figure.hovmoller")
+    links = fig.select("a")
+    assert len(links) == 1 and links[0]["href"].endswith("/chronicle/")
+    assert len(fig.select("span.hov-dot")) == len(_chronicle_entries())
+
+
+def test_fixture_build_without_hovmoller_data_omits_figure():
+    work = _build_with_chronicle([PLAIN_ENTRY])
+    try:
+        soup = BeautifulSoup((work / "out" / "chronicle" / "index.html").read_text(encoding="utf-8"), "lxml")
+        assert soup.select_one("figure.hovmoller") is None
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def test_fixture_build_fails_on_missing_position():
+    proc, work = _build_with_chronicle_raw([PLAIN_ENTRY], keep_hovmoller=True)
+    try:
+        assert proc.returncode != 0 and "hovmoller: no position for 2014-09-noc" in proc.stdout + proc.stderr
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def test_home_has_chronicle_section_not_log(built_site: Path) -> None:
@@ -2356,31 +2381,6 @@ def test_home_has_chronicle_section_not_log(built_site: Path) -> None:
 def test_kind_filter_label_says_chronicle(built_site: Path) -> None:
     soup = BeautifulSoup((built_site / "kinds" / "talk" / "index.html").read_text(encoding="utf-8"), "lxml")
     assert soup.select_one("nav.log-kind-filter")["aria-label"] == "Filter chronicle by kind"
-
-
-def test_fixture_build_september_dot_is_right_of_january():
-    jan = dict(PLAIN_ENTRY, id="2014-01-x", date="2014-01")
-    work = _build_with_chronicle([PLAIN_ENTRY, jan])
-    try:
-        svg = BeautifulSoup((work / "out" / "chronicle" / "index.html").read_text(encoding="utf-8"), "lxml").select_one("figure.hovmoller svg")
-        cx = {a["href"].rstrip("/").rsplit("/", 1)[-1]: float(a.select_one("circle")["cx"]) for a in svg.select("a.hov-link")}
-        assert cx["2014-09-noc"] > cx["2014-01-x"]
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
-
-
-def test_fixture_build_year_only_date_sits_in_its_column():
-    year_only = dict(PLAIN_ENTRY, id="2013-x", date="2013")
-    work = _build_with_chronicle([PLAIN_ENTRY, year_only])
-    try:
-        soup = BeautifulSoup((work / "out" / "chronicle" / "index.html").read_text(encoding="utf-8"), "lxml")
-        svg = soup.select_one("figure.hovmoller svg")
-        cx = {a["href"].rstrip("/").rsplit("/", 1)[-1]: float(a.select_one("circle")["cx"]) for a in svg.select("a.hov-link")}
-        ticks = sorted(float(t["x1"]) for t in svg.select("line.hov-tick"))
-        assert ticks[0] < cx["2013-x"] < ticks[1] < cx["2014-09-noc"]
-        assert "2013" in [h.get_text(strip=True) for h in soup.select(".chronicle-year h2")]
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
 
 
 def test_llms_txt(built_site: Path) -> None:

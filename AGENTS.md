@@ -4,7 +4,7 @@ Operating rules, voice, IA, and workflows for `vlap.github.io`.
 
 ## Sync, Deploy, and Docs
 
-1. **Sync:** CI pushes to `data/` and `static/downloads/` (`.github/workflows/update_data.yml`, `vlap/cv/.github/workflows/publish_site.yml`). Run `git fetch origin main && git merge origin/main` first.
+1. **Sync:** CI pushes to `data/`, `static/downloads/` and `static/images/chronicle/` (`.github/workflows/update_data.yml`, `vlap/cv/.github/workflows/publish_site.yml`). Run `git fetch origin main && git merge origin/main` first.
 2. **Deploy:** `.github/workflows/hugo.yml` deploys on `git push origin main`.
 3. **Boundary:** Site rules go in `AGENTS.md`; personal context goes in `~/.gemini/antigravity-cli/knowledge/MEMORY.md` (`< 8,000` chars combined).
 
@@ -34,7 +34,7 @@ Operating rules, voice, IA, and workflows for `vlap.github.io`.
 
 ## Build, Verify, and CI
 
-- `make sync`: `$(CV_DIR)/tex/scripts/export_site_bundle.py --site-dir .` (`CV_DIR ?= ../cv`) + `scripts/update_stats.py` (`data/{publications,trainings,presentations,experience,profile}.yaml`, `static/downloads/*.pdf`).
+- `make sync`: `$(CV_DIR)/tex/scripts/export_site_bundle.py --site-dir .` (`CV_DIR ?= ../cv`) + `scripts/update_stats.py` (`data/{publications,trainings,presentations,experience,profile,chronicle,hovmoller}.yaml`, `static/downloads/*.pdf`, `static/images/chronicle/hovmoller.svg`).
 - `make fetch-web-stats`: updates `data/scholar_stats.yaml`, `data/stats.yaml`.
 - `make build` / `make build-site`: `hugo --gc --minify --cleanDestinationDir` (zero warnings). `make serve`: `http://localhost:1313`.
 - `make verify`: `build-site`, `test`, `test-browser`, `scan` (`docs/testing-and-evaluation.md`).

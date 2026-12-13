@@ -1,48 +1,44 @@
-{{- $pages := . -}}
-{{- if $pages -}}
-{{- $rows := slice "Numerics" "Physics" "Models" "Systems" "AI" "People" -}}
-{{- $W := 720.0 }}{{ $L := 84.0 }}{{ $R := 12.0 }}{{ $T := 8.0 }}{{ $RH := 26.0 }}{{ $B := 26.0 -}}
-{{- $H := add (add $T (mul $RH (float (len $rows)))) $B -}}
-{{- $ymin := 9999 }}{{ $ymax := 0 -}}
-{{- range $pages }}{{ $y := int (substr .Params.entry.date 0 4) }}{{ if lt $y $ymin }}{{ $ymin = $y }}{{ end }}{{ if gt $y $ymax }}{{ $ymax = $y }}{{ end }}{{ end -}}
-{{- $span := float (add (sub $ymax $ymin) 1) -}}
-{{- $plotW := sub (sub $W $L) $R -}}
-{{- $step := 1 }}{{ if gt $span 12.0 }}{{ $step = 2 }}{{ end -}}
+{{- /* Chronicle Hovmöller. Input: dict "pages" (chronicle pages) "link" (bool: true on Home).
+     Panel and positions come from the cv export (data/hovmoller.yaml, static/images/chronicle/). */ -}}
+{{- $pages := .pages -}}
+{{- $link := .link -}}
+{{- with hugo.Data.hovmoller -}}
+{{- $h := . -}}
+{{- range $pages -}}
+{{- if not (index $h.dots .Params.entry.id) }}{{ errorf "hovmoller: no position for %s" .Params.entry.id }}{{ end -}}
+{{- end -}}
+{{- $rows := slice "Teams & adoption" "AI & agents" "Forecast systems" "Climate models" "Ocean & ice physics" "Maths & numerics" -}}
 <figure class="hovmoller">
-  <div class="hov-scroll" role="region" tabindex="0" aria-label="Chronicle diagram, scrolls horizontally">
-  <svg class="hovmoller-svg" viewBox="0 0 {{ $W }} {{ $H }}" role="group" aria-labelledby="hov-title hov-desc">
-    <title id="hov-title">Chronicle as a Hovmöller diagram</title>
-    <desc id="hov-desc">{{ len $pages }} outputs from {{ $ymin }} to {{ $ymax }}. Time runs left to right. Rows go from numerics at the top to people at the bottom.</desc>
-    {{- range $i, $row := $rows }}
-    {{- $cy := add $T (add (mul $RH (float $i)) (div $RH 2.0)) }}
-    <line class="hov-rule" x1="{{ $L }}" x2="{{ sub $W $R }}" y1="{{ $cy }}" y2="{{ $cy }}"/>
-    <text class="hov-row-label" x="{{ sub $L 8.0 }}" y="{{ $cy }}" text-anchor="end" dominant-baseline="middle">{{ $row }}</text>
-    {{- end }}
-    {{- range $y := seq $ymin $step $ymax }}
-    {{- $x := add $L (mul (div (float (sub $y $ymin)) $span) $plotW) }}
-    <line class="hov-tick" x1="{{ $x }}" x2="{{ $x }}" y1="{{ $T }}" y2="{{ sub $H $B }}"/>
-    <text class="hov-year" x="{{ add $x (div (div $plotW $span) 2.0) }}" y="{{ sub $H 8.0 }}" text-anchor="middle">{{ $y }}</text>
-    {{- end }}
-    {{- range $pages }}
-    {{- $e := .Params.entry }}
-    {{- $ri := -1 }}{{ range $k, $r := $rows }}{{ if eq $r $e.row }}{{ $ri = $k }}{{ end }}{{ end }}
-    {{- if ge $ri 0 }}
-    {{- $yr := int (substr $e.date 0 4) }}
-    {{- $frac := 0.5 }}
-    {{- if ge (len $e.date) 7 }}{{ $m := int (strings.TrimLeft "0" (substr $e.date 5 2)) }}{{ $frac = div (sub (float $m) 0.5) 12.0 }}{{ end }}
-    {{- $cx := add $L (mul (div (add (float (sub $yr $ymin)) $frac) $span) $plotW) }}
-    {{- $cy := add $T (add (mul $RH (float $ri)) (div $RH 2.0)) }}
-    <a class="hov-link" href="{{ .RelPermalink }}" aria-label="{{ $e.date }} · {{ $e.kind }} · {{ .Title }}">
-      <circle class="hov-hit" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="12"/>
-      <circle class="hov-dot hov-{{ $e.kind }}{{ if $e.key }} hov-key{{ end }}" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="{{ if $e.key }}6{{ else }}4{{ end }}"><title>{{ $e.date }} · {{ .Title }}</title></circle>
-    </a>
-    {{- end }}
-    {{- end }}
-  </svg>
+  <p class="hov-title">From equations to teams</p>
+  <p class="hov-caption">Where my work sat each year, from maths and ocean physics at the bottom to forecast systems, AI and teams at the top.</p>
+  {{- if $link }}<a class="hov-figure-link" href="{{ "/chronicle/" | relLangURL }}" aria-label="Chronicle diagram. Open the full chronicle.">{{ end }}
+  <div class="hov-scroll"{{ if not $link }} role="region" tabindex="0" aria-label="Chronicle diagram, scrolls horizontally"{{ end }}>
+    <div class="hov-frame">
+      <div class="hov-eras" aria-hidden="true">
+        {{- range $h.eras }}<span class="hov-era" style="left:{{ .x0 }}%;width:{{ sub .x1 .x0 }}%">{{ .label }}</span>{{ end -}}
+      </div>
+      <ol class="hov-rows">
+        {{- range $rows }}<li>{{ . }}</li>{{ end -}}
+      </ol>
+      <div class="hov-plot">
+        <img src="{{ "images/chronicle/hovmoller.svg" | relURL }}" width="720" height="300" alt="Hovmöller diagram of my work over time; the list below gives each entry.">
+        {{- range $h.masks }}{{ if and .label (ge (sub .x1 .x0) 10.0) }}<span class="hov-mask" style="left:{{ .x0 }}%;width:{{ sub .x1 .x0 }}%">{{ .label }}</span>{{ end }}{{ end -}}
+        {{- range $pages }}
+        {{- $e := .Params.entry }}{{ $d := index $h.dots $e.id }}
+        {{- $label := printf "%s · %s" $e.date .Title }}
+        {{- if $link }}<span class="hov-dot{{ if $d.key }} hov-key{{ end }}" style="left:{{ $d.x }}%;top:{{ $d.y }}%"></span>
+        {{- else }}<a class="hov-dot{{ if $d.key }} hov-key{{ end }}" href="{{ .RelPermalink }}" title="{{ $label }}" aria-label="{{ $label }}" style="left:{{ $d.x }}%;top:{{ $d.y }}%"></a>{{ end }}
+        {{- end }}
+      </div>
+      <div class="hov-years" aria-hidden="true">
+        {{- range $h.years }}<span style="left:{{ .x }}%">{{ .year }}</span>{{ end -}}
+      </div>
+    </div>
   </div>
+  {{- if $link }}</a>{{ end }}
   <figcaption class="hov-legend">
-    {{- range slice "paper" "talk" "code" "note" "milestone" }}<span class="hov-legend-item"><svg width="10" height="10" aria-hidden="true"><circle class="hov-dot hov-{{ . }}" cx="5" cy="5" r="4"/></svg> {{ . }}</span>{{ end }}
-    <span class="hov-legend-item">larger dot = key output</span>
+    <span>quieter</span><span class="hov-ramp" style="{{ printf "background:linear-gradient(to right,%s)" (delimit $h.colours ",") | safeCSS }}" aria-hidden="true"></span><span>busier</span>
+    <span>Smoothed monthly count of recorded work; key outputs count 3×; sigma ≈ 5 months. Colour includes internal work; dots are public.</span>
   </figcaption>
 </figure>
 {{- end -}}
