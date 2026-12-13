@@ -37,8 +37,8 @@
   </div>
   {{- if $link }}</a>{{ end }}
   <figcaption class="hov-legend">
-    <span>quieter</span><span class="hov-ramp" style="{{ printf "background:linear-gradient(to right,%s)" (delimit $h.colours ",") | safeCSS }}" aria-hidden="true"></span><span>busier</span>
-    <span>Smoothed monthly count of recorded work; key outputs count 3×; sigma ≈ 5 months. Colour includes internal work; dots are public.</span>
+    <span>smaller share</span><span class="hov-ramp" style="{{ printf "background:linear-gradient(to right,%s)" (delimit $h.colours ",") | safeCSS }}" aria-hidden="true"></span><span>larger share</span>
+    <span>Each row's share of recorded work per month, smoothed (sigma ≈ 5 months); key outputs count 3×; months with little recorded work fade. Colour includes internal work; dots are public.</span>
   </figcaption>
 </figure>
 {{- end -}}

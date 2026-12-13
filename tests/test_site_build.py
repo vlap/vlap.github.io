@@ -2338,7 +2338,7 @@ def test_hovmoller_chronicle_has_one_dot_link_per_entry(built_site: Path) -> Non
     assert len(dots) == len(_chronicle_entries())
     assert all(d.get("aria-label") and d.get("title") and "/chronicle/" in d["href"] for d in dots)
     assert [li.get_text(strip=True) for li in fig.select("ol.hov-rows li")] == DISPLAY_ROWS
-    assert "quieter" in fig.select_one("figcaption").get_text() and "not yet catalogued" in fig.get_text()
+    assert "smaller share" in fig.select_one("figcaption").get_text() and "share of recorded work" in fig.select_one("figcaption").get_text() and "not yet catalogued" in fig.get_text()
     widths = [float(m["style"].split("width:")[1].rstrip("%;")) for m in fig.select(".hov-mask")]
     assert widths and min(widths) >= 10, widths  # narrow masks stay hatched but unlabelled
 
