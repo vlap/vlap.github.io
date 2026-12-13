@@ -79,7 +79,7 @@
   month: 8
 - title: Shocks in coating flows in a rotating horizontal cylinder
   event: ECMI 2010
-  location: "Bergische Universit\xE4t"
+  location: Bergische Universität
   year: 2010
   month: 7
 - title: Radiating instabilities and hyper-reflection of waves by jets in a rotating
@@ -94,23 +94,21 @@
   year: 2008
   month: 4
 - title: PDEs on the sphere
+  event: Isaac Newton Institute
+  location: Cambridge
   year: 2012
   month: 9
   url: https://www.newton.ac.uk/event/ammw02/
-  location: Cambridge
-  event: Isaac Newton Institute
   details: poster
 - title: 2nd Wave-Flow Interactions Network meeting
+  event: 2nd Wave-Flow Interactions Network meeting
+  location: Edinburgh
   year: 2009
   month: 5
-  url: null
-  location: Edinburgh
-  event: 2nd Wave-Flow Interactions Network meeting
   details: poster
 - title: Variational and Topological Methods and Water Waves
+  event: Workshop University of Bath
+  location: null
   year: 2009
   month: 5
-  url: null
-  location: null
-  event: Workshop University of Bath
   details: poster
