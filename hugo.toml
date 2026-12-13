@@ -81,15 +81,23 @@ keywords = ["Vladimir Lapin", "Climate Modelling", "HPC Engineering", "Applied M
     [[params.socialIcons]]
         name = "rss"
         title = "RSS"
-        url = "/index.xml"
+        url = "/chronicle/index.xml"
 
 [taxonomies]
     tag = "tags"
     category = "categories"
     kind = "kinds"
+    row = "rows"
+
+[outputFormats]
+  [outputFormats.llms]
+    mediaType = "text/plain"
+    baseName = "llms"
+    isPlainText = true
+    notAlternative = true
 
 [outputs]
-    home = ["HTML", "RSS"]
+    home = ["HTML", "RSS", "llms"]
 
 [menu]
     [[menu.main]]
@@ -98,9 +106,9 @@ keywords = ["Vladimir Lapin", "Climate Modelling", "HPC Engineering", "Applied M
         url = "/work/"
         weight = 10
     [[menu.main]]
-        identifier = "log"
-        name = "Log"
-        url = "/posts/"
+        identifier = "chronicle"
+        name = "Chronicle"
+        url = "/chronicle/"
         weight = 20
     [[menu.main]]
         identifier = "cv"

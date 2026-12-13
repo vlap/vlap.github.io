@@ -1,0 +1,33 @@
+{{- $p := hugo.Data.profile -}}
+# {{ $p.name }}
+
+> {{ $p.tagline }}
+
+{{ $p.bio }}
+
+## Links
+
+- [Chronicle]({{ "chronicle/" | absURL }}): dated outputs, one page each
+- [CV, industry (PDF)]({{ "downloads/vladimir-lapin-cv-industry.pdf" | absURL }})
+- [CV, research, full (PDF)]({{ "downloads/vladimir-lapin-cv-research-full.pdf" | absURL }})
+- [Publications]({{ "publications/" | absURL }})
+{{- with $p.social }}
+- [ORCID]({{ .orcid }})
+- [GitHub]({{ .github }})
+- [Google Scholar]({{ .googlescholar }})
+{{- end }}
+{{- with site.GetPage "/chronicle" }}
+{{- $entries := .RegularPages.ByDate.Reverse }}
+{{- with where $entries "Params.entry.key" true }}
+
+## Key outputs
+{{ range . }}
+- {{ .Params.entry.date }} · {{ .Params.entry.kind }} · {{ .Title }}: {{ .Permalink }}
+{{- end }}
+{{- end }}
+
+## Recent outputs
+{{ range first 15 $entries }}
+- {{ .Params.entry.date }} · {{ .Params.entry.kind }} · {{ .Title }}: {{ .Permalink }}
+{{- end }}
+{{- end }}

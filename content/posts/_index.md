@@ -1,5 +1,7 @@
 ---
-title: "Log"
-aliases:
-  - "/archives/"
+title: "Essays"
+build:
+  render: always
+  list: always
+outputs: ["RSS"]
 ---

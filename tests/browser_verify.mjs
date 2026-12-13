@@ -728,7 +728,7 @@ describe("vlap.github.io headless browser verification", () => {
       "/cv/",
       "/cv/presentations/",
       "/cv/trainings/",
-      "/posts/",
+      "/chronicle/",
       "/kinds/",
       "/kinds/note/",
       "/kinds/talk/",
@@ -975,18 +975,20 @@ describe("vlap.github.io headless browser verification", () => {
 
   it("achieves WCAG 2.1 AA (>= 4.5:1) computed contrast in light and dark modes across all monograph selectors", async () => {
     const checksByRoute = [
-      ["/", [".home-audience-link", ".home-subtitle", ".kind-badge", ".log-row-date", ".view-all-link", ".footer .social-icons a"]],
+      ["/", [".home-audience-link", ".home-subtitle", ".view-all-link", ".footer .social-icons a"]],
       ["/work/", [".software-tag", ".sim-spec-pill", ".sim-physics", ".pub-badge-btn"]],
       ["/publications/", [".pub-year-pill", ".pub-year-heading", ".pub-copy-btn", ".pub-bibtex-summary", ".action-pill"]],
       ["/cv/", [".cv-nav-link", ".cv-date-badge", ".cv-download-sublabel", ".cv-download-badge", ".cv-download-badge--primary", ".action-pill"]],
       ["/cv/presentations/", [".cv-link", ".action-pill", ".action-pill--primary"]],
       ["/cv/trainings/", [".cv-skills-tag", ".cv-date-badge"]],
-      ["/posts/", [".log-kind-pill.active", ".log-kind-pill:not(.active)", ".kind-badge", ".log-row-date", ".post-tag"]],
+      ["/chronicle/", [".chronicle-year h2", ".chronicle-row-date", ".kind-badge", ".chronicle-row-theme"]],
+      ["/kinds/talk/", [".log-kind-pill.active", ".log-kind-pill:not(.active)", ".log-row-date"]],
       ["/tags/", [".terms-tags a", "h1"]],
-      ["/tags/hpc/", [".kind-badge", ".log-row-date", ".post-tag"]],
+      ["/tags/hpc/", [".log-row-date", ".post-tag"]],
       ["/categories/", ["h1", "#menu a", ".footer .social-icons a"]],
       ["/404.html", ["h1", ".post-content p", ".post-content a", ".footer .social-icons a"]],
-      ["/posts/2026-06-15-neural-surrogates-shallow-water-equations/", [".chroma .c1", ".post-tags a", ".paginav .title", ".kind-badge"]],
+      ["/posts/2026-06-15-neural-surrogates-shallow-water-equations/", [".chroma .c1", ".post-tags a", ".paginav .title"]],
+      ["/chronicle/2014-04-egu2014/", [".kind-badge", ".chronicle-entry-meta", ".action-pill", ".action-pill--primary"]],
     ];
 
     for (const viewport of [
@@ -1170,17 +1172,8 @@ describe("vlap.github.io headless browser verification", () => {
         href: a.getAttribute('href'),
         label: a.getAttribute('aria-label'),
       }));
-      const logRows = [...document.querySelectorAll('.home-posts .log-rows .log-row')].map((row) => {
-        const cs = getComputedStyle(row);
-        return {
-          hasBadge: Boolean(row.querySelector('.kind-badge')),
-          badgeText: row.querySelector('.kind-badge')?.textContent.trim() || '',
-          titleHref: row.querySelector('a.log-row-title-link')?.getAttribute('href') || '',
-          dateText: row.querySelector('time.log-row-date')?.textContent.trim() || '',
-          boxShadow: cs.boxShadow,
-          borderRadius: cs.borderRadius,
-        };
-      });
+      const chronicle = document.querySelector('section.home-chronicle');
+      const fullLink = chronicle?.querySelector('a.view-all-link');
       return {
         hasEmojiBar: Boolean(h1?.querySelector('.symbol-bar')),
         h1Text: h1?.textContent || '',
@@ -1189,8 +1182,11 @@ describe("vlap.github.io headless browser verification", () => {
         footerIcons,
         hasImpactMetrics: Boolean(document.querySelector('.impact-metrics')),
         hasHighlights: Boolean(document.querySelector('.research-highlights')),
-        logHeading: document.querySelector('.home-posts h2')?.textContent.trim() || '',
-        logRows,
+        chronicleHeading: chronicle?.querySelector('h2')?.textContent.trim() || '',
+        hasHovmoller: Boolean(chronicle?.querySelector('figure.hovmoller img')),
+        fullText: fullLink?.textContent.trim() || '',
+        fullHref: fullLink?.getAttribute('href') || '',
+        hasOldLog: Boolean(document.querySelector('.home-posts')),
       };
     })()`);
     assert.equal(homeCheck.hasEmojiBar, false);
@@ -1199,7 +1195,7 @@ describe("vlap.github.io headless browser verification", () => {
     assert.equal(homeCheck.hasHighlights, false);
     assert.deepEqual(
       homeCheck.navItems.map((n) => n.name),
-      ["Work", "Log", "CV"],
+      ["Work", "Chronicle", "CV"],
     );
     assert.equal(homeCheck.audienceLinks.length, 3);
     assert.equal(homeCheck.audienceLinks[0].title, "Collaborate");
@@ -1207,19 +1203,14 @@ describe("vlap.github.io headless browser verification", () => {
     assert.equal(homeCheck.audienceLinks[1].title, "Hiring");
     assert.ok(homeCheck.audienceLinks[1].href.endsWith("/cv/"));
     assert.equal(homeCheck.audienceLinks[2].title, "Read");
-    assert.ok(homeCheck.audienceLinks[2].href.endsWith("/posts/"));
+    assert.ok(homeCheck.audienceLinks[2].href.endsWith("/chronicle/"));
     assert.equal(homeCheck.footerIcons.length, 6);
     assert.ok(homeCheck.footerIcons.every((i) => i.label && i.label.length > 0));
-    assert.equal(homeCheck.logHeading, "Latest from the Log");
-    assert.ok(homeCheck.logRows.length >= 2 && homeCheck.logRows.length <= 3, `Expected 2..3 Home log rows, got ${homeCheck.logRows.length}`);
-    for (const row of homeCheck.logRows) {
-      assert.equal(row.hasBadge, true);
-      assert.ok(["note", "talk", "paper"].includes(row.badgeText), `Unexpected badge: ${row.badgeText}`);
-      assert.ok(row.titleHref.length > 0, "Missing a.log-row-title-link href on Home");
-      assert.match(row.dateText, /^\d{4}-\d{2}-\d{2}$/);
-      assert.equal(row.boxShadow, "none");
-      assert.equal(row.borderRadius, "0px");
-    }
+    assert.equal(homeCheck.chronicleHeading, "Chronicle");
+    assert.equal(homeCheck.hasHovmoller, true);
+    assert.equal(homeCheck.fullText, "Full chronicle \u2192");
+    assert.ok(homeCheck.fullHref.endsWith("/chronicle/"));
+    assert.equal(homeCheck.hasOldLog, false);
 
     await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/cv/`);
     const cvCheck = await cdp.eval(`(() => {
@@ -1382,6 +1373,36 @@ describe("vlap.github.io headless browser verification", () => {
     assert.deepEqual(unicodeHighlight, ["Foo"]);
   });
 
+  it("lays out chronicle rows on two lines at 375px and draws the Hovmoeller diagram", async () => {
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
+    await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/chronicle/`);
+    const rowBox = await cdp.eval(`(() => {
+      const row = document.querySelector('.chronicle-row');
+      const box = (sel) => { const r = row.querySelector(sel).getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
+      return { date: box('.chronicle-row-date'), badge: box('.kind-badge'), theme: box('.chronicle-row-theme'), title: box('.chronicle-row-title') };
+    })()`);
+    assert.ok(Math.abs(rowBox.theme.top - rowBox.date.top) <= 2, `Theme must share the date line: ${JSON.stringify(rowBox)}`);
+    assert.ok(Math.abs(rowBox.badge.top - rowBox.date.top) <= 4, `Badge must share the date line: ${JSON.stringify(rowBox)}`);
+    assert.ok(rowBox.title.top > rowBox.date.bottom, `Title must sit below the date line: ${JSON.stringify(rowBox)}`);
+
+    for (const route of ["/", "/chronicle/"]) {
+      await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}${route}`);
+      const hov = await cdp.eval(`(() => {
+        const fig = document.querySelector('figure.hovmoller');
+        const img = fig.querySelector('.hov-plot img');
+        const r = img.getBoundingClientRect();
+        const label = fig.querySelector('.hov-rows li');
+        const scroller = fig.querySelector('.hov-scroll');
+        const link = fig.querySelector('a.hov-figure-link');
+        return { width: r.width, height: r.height, loaded: img.complete && img.naturalWidth > 0, scrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth, dots: fig.querySelectorAll('.hov-dot').length, labelPx: parseFloat(getComputedStyle(label).fontSize), scrollable: scroller.scrollWidth > scroller.clientWidth, focusable: link ? link.tabIndex === 0 : scroller.tabIndex === 0 };
+      })()`);
+      assert.ok(hov.width > 0 && hov.height > 0 && hov.loaded && hov.dots > 0, `Hovmoeller not drawn on ${route}`);
+      assert.ok(hov.scrollWidth <= 375 && hov.bodyScrollWidth <= 375, `Page overflowed 375px on ${route}`);
+      assert.ok(hov.labelPx >= 9, `Hovmoeller label renders at ${hov.labelPx}px on ${route}`);
+      assert.ok(hov.scrollable && hov.focusable, `Hovmoeller must scroll and be focusable on ${route}`);
+    }
+  });
+
   it("preserves left-aligned monograph header, 720px alignment, clean pill links, modern CSS polish, redirects, and reduced motion", async () => {
     for (const vp of [
       { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false },
@@ -1404,7 +1425,7 @@ describe("vlap.github.io headless browser verification", () => {
             const m = document.querySelector('.main')?.getBoundingClientRect();
             const hiEl = document.querySelector('.home-info');
             const hi = hiEl?.getBoundingClientRect();
-            const hp = document.querySelector('.home-posts')?.getBoundingClientRect();
+            const hp = document.querySelector('.home-chronicle')?.getBoundingClientRect();
             const imgEl = document.querySelector('.home-info-image img');
             const img = imgEl?.getBoundingClientRect();
             const h1 = document.querySelector('.home-info h1');
@@ -1503,7 +1524,8 @@ describe("vlap.github.io headless browser verification", () => {
         ['/about/', '/'],
         ['/contact/', '/'],
         ['/software/', '/work/'],
-        ['/archives/', '/posts/'],
+        ['/archives/', '/chronicle/'],
+        ['/posts/', '/chronicle/'],
       ]) {
         const res = await fetch(src);
         const html = await res.text();
@@ -1519,7 +1541,8 @@ describe("vlap.github.io headless browser verification", () => {
       ["/about/", `${serverObj.baseUrl}/`],
       ["/contact/", `${serverObj.baseUrl}/`],
       ["/software/", `${serverObj.baseUrl}/work/`],
-      ["/archives/", `${serverObj.baseUrl}/posts/`],
+      ["/archives/", `${serverObj.baseUrl}/chronicle/`],
+      ["/posts/", `${serverObj.baseUrl}/chronicle/`],
     ]) {
       const info = redirectAndMissing.redirects[src];
       assert.equal(info.status, 200);
@@ -1666,15 +1689,14 @@ describe("vlap.github.io headless browser verification", () => {
         borderRadius: getComputedStyle(row).borderRadius,
       }))`,
     );
-    assert.equal(noteRows.length, 1, `Expected 1 note on /kinds/note/, got ${JSON.stringify(noteRows)}`);
-    assert.ok(
-      noteRows[0].href.endsWith("/posts/2026-06-15-neural-surrogates-shallow-water-equations/"),
-      `Unexpected note link: ${noteRows[0].href}`,
-    );
-    assert.equal(noteRows[0].hasBadge, true);
-    assert.match(noteRows[0].dateText, /^\d{4}-\d{2}-\d{2}$/);
-    assert.equal(noteRows[0].boxShadow, "none");
-    assert.equal(noteRows[0].borderRadius, "0px");
+    assert.ok(noteRows.length >= 1, `Expected chronicle notes on /kinds/note/, got ${JSON.stringify(noteRows)}`);
+    for (const r of noteRows) {
+      assert.ok(r.href.includes("/chronicle/"), `Unexpected note link: ${r.href}`);
+      assert.equal(r.hasBadge, true);
+      assert.match(r.dateText, /^\d{4}-\d{2}-\d{2}$/);
+      assert.equal(r.boxShadow, "none");
+      assert.equal(r.borderRadius, "0px");
+    }
 
     await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/kinds/talk/`);
     const talkRows = await cdp.eval(
@@ -1686,24 +1708,31 @@ describe("vlap.github.io headless browser verification", () => {
         borderRadius: getComputedStyle(row).borderRadius,
       }))`,
     );
-    assert.equal(talkRows.length, 2, `Expected 2 talks on /kinds/talk/, got ${JSON.stringify(talkRows)}`);
+    assert.ok(talkRows.length >= 2, `Expected chronicle talks on /kinds/talk/, got ${JSON.stringify(talkRows)}`);
     assert.ok(
-      talkRows.some((r) => r.href.endsWith("/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/")),
-      `Missing EGU2014 talk link in ${JSON.stringify(talkRows)}`,
+      talkRows.every((r) => r.href.includes("/chronicle/")),
+      `Talk rows must link to chronicle entries: ${JSON.stringify(talkRows)}`,
     );
     assert.ok(
-      talkRows.some((r) => r.href.endsWith("/posts/2013-06-21-ams19-global-modelling-surface-internal-tides/")),
-      `Missing AMS 19th talk link in ${JSON.stringify(talkRows)}`,
+      talkRows.some((r) => r.href.endsWith("/chronicle/2014-04-egu2014/")),
+      `Missing EGU2014 talk entry in ${JSON.stringify(talkRows)}`,
     );
     for (const r of talkRows) {
       assert.equal(r.hasBadge, true);
-      assert.match(r.dateText, /^\d{4}-\d{2}-\d{2}$/);
+      assert.match(r.dateText, /^\d{4}(-\d{2}){0,2}$/); // entry date keeps its own precision
       assert.equal(r.boxShadow, "none");
       assert.equal(r.borderRadius, "0px");
     }
 
     cdp.events = [];
-    await cdp.eval(`document.querySelector('.log-rows .log-row a.log-row-title-link').click()`);
+    await cdp.eval(`[...document.querySelectorAll('.log-rows .log-row a.log-row-title-link')].find((a) => a.getAttribute('href').endsWith('/chronicle/2014-04-egu2014/')).click()`);
+    await cdp.waitForLoad();
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(
+      await cdp.eval(`window.location.pathname`),
+      "/chronicle/2014-04-egu2014/",
+    );
+    await cdp.eval(`document.querySelector('article.chronicle-entry a.action-pill--primary').click()`);
     await cdp.waitForLoad();
     await new Promise((r) => setTimeout(r, 150));
 
@@ -1759,7 +1788,7 @@ describe("vlap.github.io headless browser verification", () => {
     );
     assert.ok(homeProse.links[0].href.endsWith("/work/"));
     assert.ok(homeProse.links[1].href.endsWith("/cv/"));
-    assert.ok(homeProse.links[2].href.endsWith("/posts/"));
+    assert.ok(homeProse.links[2].href.endsWith("/chronicle/"));
 
     await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/work/`);
     const workProse = await cdp.eval(`(() => {
@@ -1835,9 +1864,9 @@ describe("vlap.github.io headless browser verification", () => {
 
   it("enforces tabular-nums glyph width invariance and clean CV mobile wrapping across routes", async () => {
     const routesAndSelectors = [
-      ["/", [".log-row-date"]],
       ["/work/", [".sim-spec-pill", ".pub-card-year"]],
-      ["/posts/", [".log-row-date", ".log-kind-pill"]],
+      ["/chronicle/", [".chronicle-row-date"]],
+      ["/kinds/talk/", [".log-row-date", ".log-kind-pill"]],
       ["/cv/", [".cv-date-badge", ".cv-download-badge"]],
       ["/publications/", [".pub-year-pill", ".pub-card-year", ".pub-year-heading", ".pub-metrics-intro"]],
     ];
@@ -1938,15 +1967,14 @@ describe("vlap.github.io headless browser verification", () => {
 
   it("enforces action pill containment, zero overlap, and >= 3.5px gap without clipping across viewports", async () => {
     const routeContainers = [
-      ["/", [".entry-kinds"]],
       ["/work/", [".software-tags", ".sim-specs", ".pub-card-actions"]],
-      ["/posts/", [".log-kind-filter", ".entry-kinds", ".entry-tags"]],
+      ["/kinds/talk/", [".log-kind-filter"]],
       ["/cv/", [".cv-nav-bar"]],
       ["/cv/presentations/", [".cv-item-actions"]],
       ["/cv/trainings/", [".cv-skills"]],
       ["/publications/", [".pub-year-nav", ".pub-card-actions"]],
-      ["/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/", [".post-kinds", ".post-tags"]],
-      ["/posts/2026-06-15-neural-surrogates-shallow-water-equations/", [".post-kinds", ".post-tags"]],
+      ["/chronicle/2014-04-egu2014/", [".action-pill-row"]],
+      ["/posts/2026-06-15-neural-surrogates-shallow-water-equations/", [".post-tags"]],
     ];
 
     for (const vp of [
@@ -2130,7 +2158,7 @@ describe("vlap.github.io headless browser verification", () => {
       "/cv/",
       "/cv/presentations/",
       "/cv/trainings/",
-      "/posts/",
+      "/chronicle/",
       "/kinds/",
       "/kinds/note/",
       "/kinds/talk/",

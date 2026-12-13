@@ -3,7 +3,6 @@ title: "Global modelling of surface and internal tides"
 date: 2014-04-28T09:00:00+02:00
 draft: false
 type: "posts"
-kinds: ["talk"]
 event: "EGU2014"
 year: 2014
 location: "Vienna"

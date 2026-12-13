@@ -1,0 +1,44 @@
+{{- /* Chronicle Hovmöller. Input: dict "pages" (chronicle pages) "link" (bool: true on Home).
+     Panel and positions come from the cv export (data/hovmoller.yaml, static/images/chronicle/). */ -}}
+{{- $pages := .pages -}}
+{{- $link := .link -}}
+{{- with hugo.Data.hovmoller -}}
+{{- $h := . -}}
+{{- range $pages -}}
+{{- if not (index $h.dots .Params.entry.id) }}{{ errorf "hovmoller: no position for %s" .Params.entry.id }}{{ end -}}
+{{- end -}}
+{{- $rows := slice "Teams & adoption" "AI & agents" "Forecast systems" "Climate models" "Ocean & ice physics" "Maths & numerics" -}}
+<figure class="hovmoller">
+  <p class="hov-title">From equations to teams</p>
+  <p class="hov-caption">Where my work sat each year, from maths and ocean physics at the bottom to forecast systems, AI and teams at the top.</p>
+  {{- if $link }}<a class="hov-figure-link" href="{{ "/chronicle/" | relLangURL }}" aria-label="Chronicle diagram. Open the full chronicle.">{{ end }}
+  <div class="hov-scroll"{{ if not $link }} role="region" tabindex="0" aria-label="Chronicle diagram, scrolls horizontally"{{ end }}>
+    <div class="hov-frame">
+      <div class="hov-eras" aria-hidden="true">
+        {{- range $h.eras }}<span class="hov-era" style="left:{{ .x0 }}%;width:{{ sub .x1 .x0 }}%">{{ .label }}</span>{{ end -}}
+      </div>
+      <ol class="hov-rows">
+        {{- range $rows }}<li>{{ . }}</li>{{ end -}}
+      </ol>
+      <div class="hov-plot">
+        <img src="{{ "images/chronicle/hovmoller.svg" | relURL }}" width="720" height="300" alt="Hovmöller diagram of my work over time; the list below gives each entry.">
+        {{- range $h.masks }}{{ if and .label (ge (sub .x1 .x0) 10.0) }}<span class="hov-mask" style="left:{{ .x0 }}%;width:{{ sub .x1 .x0 }}%">{{ .label }}</span>{{ end }}{{ end -}}
+        {{- range $pages }}
+        {{- $e := .Params.entry }}{{ $d := index $h.dots $e.id }}
+        {{- $label := printf "%s · %s" $e.date .Title }}
+        {{- if $link }}<span class="hov-dot{{ if $d.key }} hov-key{{ end }}" style="left:{{ $d.x }}%;top:{{ $d.y }}%"></span>
+        {{- else }}<a class="hov-dot{{ if $d.key }} hov-key{{ end }}" href="{{ .RelPermalink }}" title="{{ $label }}" aria-label="{{ $label }}" style="left:{{ $d.x }}%;top:{{ $d.y }}%"></a>{{ end }}
+        {{- end }}
+      </div>
+      <div class="hov-years" aria-hidden="true">
+        {{- range $h.years }}<span style="left:{{ .x }}%">{{ .year }}</span>{{ end -}}
+      </div>
+    </div>
+  </div>
+  {{- if $link }}</a>{{ end }}
+  <figcaption class="hov-legend">
+    <span>quieter</span><span class="hov-ramp" style="{{ printf "background:linear-gradient(to right,%s)" (delimit $h.colours ",") | safeCSS }}" aria-hidden="true"></span><span>busier</span>
+    <span>Smoothed monthly count of recorded work; key outputs count 3×; sigma ≈ 5 months. Colour includes internal work; dots are public.</span>
+  </figcaption>
+</figure>
+{{- end -}}

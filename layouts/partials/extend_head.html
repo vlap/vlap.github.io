@@ -1,23 +1,17 @@
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org/",
-  "@type": "Person",
-  "name": "Vladimir Lapin",
-  "jobTitle": "Senior Research Engineer",
-  "url": "https://vlap.github.io/",
-  "sameAs": [
-    "https://github.com/vlap",
-    "https://linkedin.com/in/vladimir-lapin",
-    "https://scholar.google.com/citations?user=ZVQF-ggAAAAJ&hl=en",
-    "https://orcid.org/0000-0001-7302-8539"
-  ],
-  "worksFor": {
-    "@type": "Organization",
-    "name": "Barcelona Supercomputing Center"
-  },
-  "description": {{ site.Params.description }}
-}
-</script>
+{{- $p := hugo.Data.profile }}
+{{- $same := slice }}
+{{- with $p.social }}{{ range $k, $v := . }}{{ $same = $same | append $v }}{{ end }}{{ end }}
+{{- $person := dict
+    "@context" "https://schema.org/"
+    "@type" "Person"
+    "name" (strings.TrimPrefix "Dr. " $p.name)
+    "jobTitle" $p.title
+    "url" site.BaseURL
+    "sameAs" (sort $same)
+    "worksFor" (dict "@type" "Organization" "name" "Barcelona Supercomputing Center")
+    "description" $p.description
+}}
+<script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
 
 {{- if or .Params.math site.Params.math }}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"

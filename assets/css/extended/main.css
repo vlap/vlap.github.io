@@ -907,7 +907,8 @@ main#main-content:focus:not(:focus-visible) {
     border-radius: 0;
 }
 
-.home-posts {
+.home-posts,
+.home-chronicle {
     margin-top: 2.5rem;
     max-width: var(--main-width);
     margin-left: auto;
@@ -2960,3 +2961,243 @@ h1, h2, h3, .post-title, .pub-card-title {
 }
 
 
+
+/* Chronicle entry pages */
+.chronicle-entry-meta,
+.chronicle-entry-event {
+    color: var(--secondary);
+    font-size: 0.9rem;
+}
+
+.chronicle-story dt {
+    font-weight: 700;
+    color: var(--accent-pine);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.chronicle-story dd {
+    margin: 0 0 1rem;
+}
+
+/* Chronicle feed */
+.chronicle-year {
+    margin: 0 0 2rem 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--hairline);
+}
+
+.chronicle-year h2 {
+    margin: 0 0 0.75rem 0;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--accent-pine-mid);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.chronicle-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chronicle-row {
+    display: grid;
+    grid-template-columns: 6.5rem auto minmax(0, 1fr) auto;
+    gap: 0.35rem 1rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.chronicle-row-date {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
+    white-space: nowrap;
+}
+
+.chronicle-row-theme {
+    font-size: 0.85rem;
+    color: var(--secondary);
+}
+
+@media (max-width: 600px) {
+    .chronicle-row {
+        grid-template-columns: 6.5rem auto minmax(0, 1fr);
+    }
+
+    .chronicle-row-title {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .chronicle-row-theme {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+    }
+}
+
+.hovmoller {
+    margin: 1.25rem 0;
+    max-width: 100%;
+}
+
+.hov-title {
+    margin: 0;
+    font-weight: 650;
+    color: var(--primary);
+}
+
+.hov-caption {
+    margin: 0.15rem 0 0.75rem;
+    font-size: 0.9rem;
+    color: var(--secondary);
+}
+
+.hov-figure-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.hov-frame {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    column-gap: 0.5rem;
+}
+
+.hov-eras,
+.hov-years {
+    grid-column: 2;
+    position: relative;
+    height: 1.4rem;
+    font-size: 0.75rem;
+    color: var(--secondary);
+}
+
+.hov-eras { grid-row: 1; }
+.hov-years { grid-row: 3; font-variant-numeric: tabular-nums; }
+
+.hov-era {
+    position: absolute;
+    top: 0;
+    border-bottom: 1px solid var(--border-control);
+    color: var(--primary);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hov-years span {
+    position: absolute;
+    top: 0.2rem;
+}
+
+.hov-rows {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hov-rows li {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 0.8rem;
+    line-height: 1.1;
+    text-align: right;
+    color: var(--primary);
+}
+
+.hov-plot {
+    grid-column: 2;
+    grid-row: 2;
+    position: relative;
+}
+
+.hov-plot img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.hov-mask {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    text-align: center;
+    color: #ffffff;
+}
+
+.hov-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #0b1d33;
+    transform: translate(-50%, -50%);
+}
+
+.hov-dot.hov-key {
+    width: 14px;
+    height: 14px;
+}
+
+a.hov-dot::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+}
+
+a.hov-dot:focus-visible {
+    outline: 2px solid #ffffff;
+    box-shadow: 0 0 0 4px #000000;
+}
+
+@media (forced-colors: active) {
+    .hov-dot {
+        border-color: CanvasText;
+    }
+}
+
+@media (max-width: 600px) {
+    .hov-scroll {
+        overflow-x: auto;
+    }
+
+    .hov-frame {
+        min-width: 600px;
+    }
+}
+
+.hov-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--secondary);
+}
+
+.hov-ramp {
+    display: inline-block;
+    width: 7rem;
+    height: 0.6rem;
+    border-radius: 2px;
+}

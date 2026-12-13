@@ -7,14 +7,16 @@ See [`AGENTS.md`](AGENTS.md) for editorial voice and operating rules, and [`docs
 
 ## Site Architecture
 
-Top navigation has 3 items: `Work`, `Log`, and `CV`.
+Top navigation has 3 items: `Work`, `Chronicle`, and `CV`.
 
-- **Home (`/`):** Profile photo, tagline, bio and current focus (synced from `../cv`), three audience links (`Collaborate` -> `/work/`, `Hiring` -> `/cv/`, `Read` -> `/posts/`), and `Latest from the Log` (rendered when 2 or more Log items are published).
+- **Home (`/`):** Masthead (photo, tagline, bio and current focus synced from `../cv`, three audience links: `Collaborate` -> `/work/`, `Hiring` -> `/cv/`, `Read` -> `/chronicle/`) and a Chronicle section with a Hovmöller SVG and up to 3 key entries.
 - **Work (`/work/`):** Active projects, curated public repositories (`data/curated_software.yaml`), 5 latest publications, and `simulation_gallery` native video facades.
-- **Log (`/posts/`):** Unified feed with `kinds` taxonomy (`note`, `talk`, `paper`) filterable at `/kinds/<kind>/`, optional `linkedin:` link, `cover:` diagram and opt-in `ShowToc: true` on deep dives, and Lab Notes (`tags: ["lab-note"]`, `draft: true`, `150–400` words). Empty publication micro-posts are never auto-generated.
-- **CV (`/cv/`):** Two PDF downloads (Full Research CV and Industry CV), Tools/Models line, and career timeline linking presentations to published Log `talk` pages.
+- **Chronicle (`/chronicle/`, `/chronicle/<id>/`):** One page per public entry, grouped by year, with RSS at `/chronicle/index.xml`. Entries come from `data/chronicle.yaml`, an export of the private cv chronicle. Add entries in the cv repo, not here. The `kinds` (`/kinds/<kind>/`) and `rows` (`/rows/<row>/`) taxonomies come from these entries.
+- **Essays (`/posts/<slug>/`):** Long-form posts keep their URLs and carry no `kinds`. An essay appears in the Chronicle only through a cv chronicle entry. Optional `linkedin:` link, `cover:` diagram, opt-in `ShowToc: true`, and Lab Notes (`tags: ["lab-note"]`, `draft: true`, `150–400` words). Empty publication micro-posts are never auto-generated.
+- **Machine files:** `/llms.txt` and profile-driven JSON-LD.
+- **CV (`/cv/`):** Two PDF downloads (Full Research CV and Industry CV), Tools/Models line, and career timeline linking presentations to published `talk` essays.
 - **Publications (`/publications/`):** Counter-chronological feed linked from `/work/` and `/cv/`, with OpenAlex metrics intro, live keyword filter, and 1-click BibTeX copy.
-- **Redirects:** `/about/` and `/contact/` redirect to `/`; `/software/` redirects to `/work/`; `/archives/` redirects to `/posts/`. `/search/` and `index.json` are removed.
+- **Redirects:** `/about/` and `/contact/` redirect to `/`; `/software/` redirects to `/work/`; `/posts/` and `/archives/` redirect to `/chronicle/`. `/search/` and `index.json` are removed.
 
 ---
 
@@ -31,7 +33,8 @@ Top navigation has 3 items: `Work`, `Log`, and `CV`.
 | **Software Portfolio** | `data/curated_software.yaml` | Manually curated public repositories (`cvc-commons`, `EC-Earth4`, etc.). |
 | **Simulation Videos** | `data/simulations.yaml` | Video metadata and poster specs for `/work/`. |
 | **Scholar & Site Stats** | `data/scholar_stats.yaml`, `data/stats.yaml` | OpenAlex metrics and computed publication counters. |
-| **Log Items** | `content/posts/*.md` | Log entries (`kinds: [note \| talk \| paper]`, `static/images/posts/` media). |
+| **Chronicle** | `data/chronicle.yaml` | Exported from `../cv`; public entries only. Never hand-edit. |
+| **Essays** | `content/posts/*.md` | Long-form posts (`static/images/posts/` media). No `kinds`. |
 
 ---
 
@@ -52,6 +55,7 @@ Top navigation has 3 items: `Work`, `Log`, and `CV`.
 
 - **Site Deployment (`.github/workflows/hugo.yml`):** Builds (`HUGO_VERSION: 0.165.0`) and deploys to GitHub Pages on `push` to `main` and via `workflow_call`.
 - **Monthly Metrics (`.github/workflows/update_data.yml`):** Runs monthly (`0 3 1 * *`) to fetch OpenAlex metrics, recalculate `data/scholar_stats.yaml` and `data/stats.yaml`, commit changes, and trigger `hugo.yml`.
+- **Weekly Link Check (`.github/workflows/linkcheck.yml`):** Runs Mondays and on demand. Builds the site and runs lychee on `public/chronicle` and `public/llms.txt`. A dead link fails the run.
 - **CV Bundle Sync (`vlap/cv/.github/workflows/publish_site.yml`):** Pushes updated CV YAML files and PDFs from `vlap/cv` into `data/` and `static/downloads/`.
 
 ---
@@ -59,8 +63,8 @@ Top navigation has 3 items: `Work`, `Log`, and `CV`.
 ## Authoring & Git Workflow
 
 ### Creating a New Post
-- **Deep dive / talk / paper note:** Create `content/posts/YYYY-MM-DD-slug.md` with `kinds:` (`note`, `talk`, or `paper`), optional `linkedin:` URL, a diagram in `static/images/posts/` (`cover:`), opt-in `ShowToc: true`, and `math: true` when rendering KaTeX.
-- **Lab Note:** Create a short `150–400` word note (`kinds: [note]`, `tags: ["lab-note"]`, `draft: true`, optional `.png`) via the `publish-note` workflow.
+- **Essay:** Create `content/posts/YYYY-MM-DD-slug.md` with optional `linkedin:` URL, a diagram in `static/images/posts/` (`cover:`), opt-in `ShowToc: true`, and `math: true` when rendering KaTeX.
+- **Lab Note:** Create a short `150–400` word note (`tags: ["lab-note"]`, `draft: true`, optional `.png`) via the `publish-note` workflow.
 
 ### Remote Sync Before Editing
 Automated CI commits to `data/` and `static/downloads/` on `main`. Always sync before making local edits or pushing:
