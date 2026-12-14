@@ -127,10 +127,6 @@ dots:
     x: 7.24
     y: 91.67
     key: false
-  2026-06-15-flowers-neural-fluid-solver:
-    x: 97.15
-    y: 25.0
-    key: false
 colours:
 - '#2e1b84'
 - '#12459b'

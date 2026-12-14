@@ -225,6 +225,11 @@ describe("vlap.github.io headless browser verification", () => {
   let outDir;
   let userDataDir;
   let serverObj;
+  // The Flowers essay is a draft (owner decision 2026-12-14); its layout checks run on a --buildDrafts build.
+  const ESSAY = "/posts/2026-06-15-neural-surrogates-shallow-water-equations/";
+  let draftsDir;
+  let draftsServer;
+  const siteUrl = (route) => `${route === ESSAY ? draftsServer.baseUrl : serverObj.baseUrl}${route}`;
   let chromeProc;
   let cdp;
 
@@ -233,6 +238,9 @@ describe("vlap.github.io headless browser verification", () => {
     userDataDir = fs.mkdtempSync(path.join(REPO_ROOT, "_tmp_chrome_profile_"));
     serverObj = await startStaticServer(outDir);
     await runHugoBuild(outDir, serverObj.baseUrl);
+    draftsDir = fs.mkdtempSync(path.join(REPO_ROOT, "_tmp_hugo_drafts_"));
+    draftsServer = await startStaticServer(draftsDir);
+    await runHugoBuild(draftsDir, draftsServer.baseUrl, ["--buildDrafts"]);
     const launched = await launchChrome(userDataDir);
     chromeProc = launched.proc;
     cdp = launched.cdp;
@@ -242,7 +250,9 @@ describe("vlap.github.io headless browser verification", () => {
     try { cdp?.close(); } catch {}
     try { chromeProc?.kill("SIGKILL"); } catch {}
     try { serverObj?.server?.close(); } catch {}
+    try { draftsServer?.server?.close(); } catch {}
     fs.rmSync(outDir, { recursive: true, force: true });
+    if (draftsDir) fs.rmSync(draftsDir, { recursive: true, force: true });
     fs.rmSync(userDataDir, { recursive: true, force: true });
   });
 
@@ -731,10 +741,9 @@ describe("vlap.github.io headless browser verification", () => {
       "/claims/",
       "/chronicle/",
       "/kinds/",
-      "/kinds/note/",
       "/kinds/talk/",
       "/tags/",
-      "/tags/hpc/",
+      "/tags/tides/",
       "/categories/",
       "/404.html",
       "/posts/2026-06-15-neural-surrogates-shallow-water-equations/",
@@ -754,7 +763,7 @@ describe("vlap.github.io headless browser verification", () => {
         deviceScaleFactor: 1,
       });
       for (const route of routes) {
-        await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}${route}`);
+        await navigateAndCheckErrors(cdp, `${siteUrl(route)}`);
         const metrics = await cdp.eval(`(async () => {
           let cls = 0;
           const observer = new PerformanceObserver((list) => {
@@ -875,7 +884,7 @@ describe("vlap.github.io headless browser verification", () => {
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/posts/2026-06-15-neural-surrogates-shallow-water-equations/`);
+    await navigateAndCheckErrors(cdp, `${siteUrl(ESSAY)}`);
     await cdp.eval(`(() => {
       window.__copiedText = null;
       window.__unhandledRejections = [];
@@ -985,7 +994,7 @@ describe("vlap.github.io headless browser verification", () => {
       ["/chronicle/", [".chronicle-year h2", ".chronicle-row-date", ".kind-badge", ".chronicle-row-theme"]],
       ["/kinds/talk/", [".log-kind-pill.active", ".log-kind-pill:not(.active)", ".log-row-date"]],
       ["/tags/", [".terms-tags a", "h1"]],
-      ["/tags/hpc/", [".log-row-date", ".post-tag"]],
+      ["/tags/tides/", [".log-row-date", ".post-tag"]],
       ["/categories/", ["h1", "#menu a", ".footer .social-icons a"]],
       ["/404.html", ["h1", ".post-content p", ".post-content a", ".footer .social-icons a"]],
       ["/posts/2026-06-15-neural-surrogates-shallow-water-equations/", [".chroma .c1", ".post-tags a", ".paginav .title"]],
@@ -998,7 +1007,7 @@ describe("vlap.github.io headless browser verification", () => {
     ]) {
       await cdp.send("Emulation.setDeviceMetricsOverride", viewport);
       for (const [route, selectors] of checksByRoute) {
-        await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}${route}`);
+        await navigateAndCheckErrors(cdp, `${siteUrl(route)}`);
         const origTheme = await cdp.eval(`document.documentElement.dataset.theme`);
         try {
           for (const theme of ["light", "dark"]) {
@@ -1388,7 +1397,7 @@ describe("vlap.github.io headless browser verification", () => {
     assert.ok(rowBox.title.top > rowBox.date.bottom, `Title must sit below the date line: ${JSON.stringify(rowBox)}`);
 
     for (const route of ["/", "/chronicle/"]) {
-      await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}${route}`);
+      await navigateAndCheckErrors(cdp, `${siteUrl(route)}`);
       const hov = await cdp.eval(`(() => {
         const fig = document.querySelector('figure.hovmoller');
         const img = fig.querySelector('.hov-plot img');
@@ -1572,7 +1581,7 @@ describe("vlap.github.io headless browser verification", () => {
     assert.equal(pubLinksClean.badgeBoxShadow, "none");
     assert.equal(pubLinksClean.badgeTextDeco, "none");
 
-    await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/posts/2026-06-15-neural-surrogates-shallow-water-equations/`);
+    await navigateAndCheckErrors(cdp, `${siteUrl(ESSAY)}`);
     const polish = await cdp.eval(`(() => {
       const m = document.querySelector('.main')?.getBoundingClientRect();
       const h1 = document.querySelector('h1.post-title');
@@ -1660,7 +1669,7 @@ describe("vlap.github.io headless browser verification", () => {
     );
     assert.ok(sweFigures.tagCount <= 3, `Expected <= 3 tags on single post, got ${sweFigures.tagCount}`);
 
-    await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/posts/2026-06-15-neural-surrogates-shallow-water-equations/`);
+    await navigateAndCheckErrors(cdp, `${siteUrl(ESSAY)}`);
 
     await cdp.send("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
@@ -1673,32 +1682,13 @@ describe("vlap.github.io headless browser verification", () => {
     }
   });
 
-  it("renders /kinds/note/ and /kinds/talk/ with expected items and navigates to a backfilled talk page", async () => {
+  it("renders /kinds/talk/ with expected items and navigates to a backfilled talk page", async () => {
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width: 1280,
       height: 800,
       deviceScaleFactor: 1,
       mobile: false,
     });
-
-    await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/kinds/note/`);
-    const noteRows = await cdp.eval(
-      `[...document.querySelectorAll('.log-rows .log-row')].map((row) => ({
-        href: row.querySelector('a.log-row-title-link')?.getAttribute('href') || '',
-        hasBadge: Boolean(row.querySelector('.kind-badge')),
-        dateText: row.querySelector('time.log-row-date')?.textContent.trim() || '',
-        boxShadow: getComputedStyle(row).boxShadow,
-        borderRadius: getComputedStyle(row).borderRadius,
-      }))`,
-    );
-    assert.ok(noteRows.length >= 1, `Expected chronicle notes on /kinds/note/, got ${JSON.stringify(noteRows)}`);
-    for (const r of noteRows) {
-      assert.ok(r.href.includes("/chronicle/"), `Unexpected note link: ${r.href}`);
-      assert.equal(r.hasBadge, true);
-      assert.match(r.dateText, /^\d{4}-\d{2}-\d{2}$/);
-      assert.equal(r.boxShadow, "none");
-      assert.equal(r.borderRadius, "0px");
-    }
 
     await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/kinds/talk/`);
     const talkRows = await cdp.eval(
@@ -1879,7 +1869,7 @@ describe("vlap.github.io headless browser verification", () => {
     ]) {
       await cdp.send("Emulation.setDeviceMetricsOverride", vp);
       for (const [route, selectors] of routesAndSelectors) {
-        await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}${route}`);
+        await navigateAndCheckErrors(cdp, `${siteUrl(route)}`);
         const res = await cdp.eval(`((sels) => {
           const out = [];
           for (const sel of sels) {
@@ -1985,7 +1975,7 @@ describe("vlap.github.io headless browser verification", () => {
     ]) {
       await cdp.send("Emulation.setDeviceMetricsOverride", vp);
       for (const [route, containers] of routeContainers) {
-        await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}${route}`);
+        await navigateAndCheckErrors(cdp, `${siteUrl(route)}`);
         const audit = await cdp.eval(`((containerSels) => {
           const rectsOverlap = (a, b) => !(
             a.right <= b.left + 0.5 ||
@@ -2163,10 +2153,9 @@ describe("vlap.github.io headless browser verification", () => {
       "/claims/",
       "/chronicle/",
       "/kinds/",
-      "/kinds/note/",
       "/kinds/talk/",
       "/tags/",
-      "/tags/hpc/",
+      "/tags/tides/",
       "/categories/",
       "/404.html",
       "/posts/2026-06-15-neural-surrogates-shallow-water-equations/",
@@ -2174,7 +2163,7 @@ describe("vlap.github.io headless browser verification", () => {
       "/posts/2013-06-21-ams19-global-modelling-surface-internal-tides/",
     ];
     for (const route of routes) {
-      await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}${route}`);
+      await navigateAndCheckErrors(cdp, `${siteUrl(route)}`);
       const audit = await cdp.eval(`(() => {
         const main = document.querySelector('main.main');
         const parentCols = main?.parentElement ? getComputedStyle(main.parentElement).gridTemplateColumns : '';
@@ -2205,7 +2194,7 @@ describe("vlap.github.io headless browser verification", () => {
       deviceScaleFactor: 1,
       mobile: true,
     });
-    await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/posts/2026-06-15-neural-surrogates-shallow-water-equations/`);
+    await navigateAndCheckErrors(cdp, `${siteUrl(ESSAY)}`);
     const katexScroll = await cdp.eval(`(() => {
       const blocks = [...document.querySelectorAll('.katex-display')];
       return {
@@ -2215,7 +2204,7 @@ describe("vlap.github.io headless browser verification", () => {
         innerWidth: window.innerWidth,
       };
     })()`);
-    assert.ok(katexScroll.count > 0, "Expected .katex-display blocks on published math note");
+    assert.ok(katexScroll.count > 0, "Expected .katex-display blocks on the drafted math essay");
     assert.equal(katexScroll.allOverflowAuto, true);
     assert.ok(katexScroll.scrollWidth <= 375, `KaTeX note overflowed 375px: ${katexScroll.scrollWidth}`);
 

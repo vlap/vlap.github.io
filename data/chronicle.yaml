@@ -179,11 +179,3 @@
   event: Workshop University of Bath
   public: true
   details: poster
-- id: 2026-06-15-flowers-neural-fluid-solver
-  date: '2026-06-15'
-  kind: note
-  row: AI
-  title: 'Flowers: Multihead Coordinate Warps as a Neural Fluid Solver'
-  public: true
-  links:
-    url: https://vlap.github.io/posts/2026-06-15-neural-surrogates-shallow-water-equations/
