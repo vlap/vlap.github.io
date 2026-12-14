@@ -1,0 +1,21 @@
+<ol class="claims-list">
+{{- range hugo.Data.claims }}
+  <li class="claim" id="claim-{{ .id }}">
+    <p class="claim-text">{{ .text | strings.FirstUpper }}</p>
+    <ul class="claim-evidence">
+    {{- range .evidence }}
+      {{- if .chronicle }}
+      <li><a href="/chronicle/{{ .chronicle }}/">{{ .title }}</a></li>
+      {{- else if .url }}
+      <li><a href="{{ .url }}" rel="noopener">{{ with .doi }}DOI {{ . }}{{ else }}{{ .url }}{{ end }}</a></li>
+      {{- else if .private }}
+      <li>{{ .private }}</li>
+      {{- else if .text }}
+      <li>{{ .text }}</li>
+      {{- end }}
+    {{- end }}
+    </ul>
+    <p class="claim-checked">Checked {{ .checked }}</p>
+  </li>
+{{- end }}
+</ol>

@@ -29,6 +29,7 @@ hideMeta: true
   <a href="/cv/trainings/" class="cv-nav-link">Trainings &amp; Certifications &rarr;</a>
   <a href="/cv/presentations/" class="cv-nav-link">Selected Presentations &rarr;</a>
   <a href="/publications/" class="cv-nav-link">Publications &rarr;</a>
+  <a href="/claims/" class="cv-nav-link">Claims &amp; evidence &rarr;</a>
 </nav>
 
 ## Research Experience

@@ -923,6 +923,7 @@ def test_heading_hierarchy_no_skipped_levels(
         "cv/index.html",
         "cv/presentations/index.html",
         "cv/trainings/index.html",
+        "claims/index.html",
         "kinds/index.html",
         "kinds/note/index.html",
         "kinds/talk/index.html",
@@ -1032,6 +1033,7 @@ def test_cv_two_pdf_buttons_tools_and_talk_links(built_site: Path) -> None:
         "/cv/trainings/",
         "/cv/presentations/",
         "/publications/",
+        "/claims/",
     ], f"Unexpected /cv/ nav links: {nav_hrefs}"
 
     assert (built_site / "cv" / "presentations" / "index.html").is_file()
@@ -2414,3 +2416,52 @@ def test_linkcheck_workflow_is_weekly_and_scoped() -> None:
     assert lychee, "lychee step missing"
     args = lychee[0]["with"]["args"]
     assert "public/chronicle" in args and "public/llms.txt" in args
+
+
+def _sentence(text: str) -> str:
+    text = " ".join(text.split())
+    return text[:1].upper() + text[1:]
+
+
+def _claims() -> list[dict]:
+    return yaml.safe_load((REPO_ROOT / "data" / "claims.yaml").read_text(encoding="utf-8")) or []
+
+
+def test_claims_page_lists_each_claim_with_evidence(built_site: Path) -> None:
+    claims = _claims()
+    assert claims, "data/claims.yaml is empty"
+    soup = BeautifulSoup((built_site / "claims" / "index.html").read_text(encoding="utf-8"), "lxml")
+    items = soup.select("li.claim")
+    assert [li["id"] for li in items] == [f"claim-{c['id']}" for c in claims]
+    for li, claim in zip(items, claims):
+        text = " ".join(li.get_text(" ").split())
+        assert _sentence(claim["text"]) in text
+        assert f"Checked {claim['checked']}" in text
+        for ev in claim["evidence"]:
+            if "chronicle" in ev:
+                assert li.select_one(f'a[href="/chronicle/{ev["chronicle"]}/"]') is not None
+            elif "url" in ev:
+                assert li.select_one(f'a[href="{ev["url"]}"]') is not None
+            elif "private" in ev:
+                assert ev["private"] in text
+    page = soup.get_text(" ")
+    assert "details on request" in page
+    assert "gitlab.earth" not in page and "work item 55" not in page and "bsc.es" not in page
+
+
+def test_cv_page_links_claims(built_site: Path) -> None:
+    soup = BeautifulSoup((built_site / "cv" / "index.html").read_text(encoding="utf-8"), "lxml")
+    assert soup.select_one('a.cv-nav-link[href="/claims/"]') is not None
+
+
+def test_llms_txt_lists_claims(built_site: Path) -> None:
+    text = (built_site / "llms.txt").read_text(encoding="utf-8")
+    assert "/claims/)" in text and "## Claims" in text
+    for claim in _claims():
+        assert _sentence(claim["text"]) in text
+
+
+def test_linkcheck_covers_claims() -> None:
+    wf = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "linkcheck.yml").read_text(encoding="utf-8"))
+    lychee = [s for s in wf["jobs"]["linkcheck"]["steps"] if "lychee" in str(s.get("uses", ""))]
+    assert "public/claims/index.html" in lychee[0]["with"]["args"]

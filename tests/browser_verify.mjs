@@ -728,6 +728,7 @@ describe("vlap.github.io headless browser verification", () => {
       "/cv/",
       "/cv/presentations/",
       "/cv/trainings/",
+      "/claims/",
       "/chronicle/",
       "/kinds/",
       "/kinds/note/",
@@ -1232,6 +1233,7 @@ describe("vlap.github.io headless browser verification", () => {
       "/cv/trainings/",
       "/cv/presentations/",
       "/publications/",
+      "/claims/",
     ]);
 
     await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/cv/presentations/`);
@@ -2158,6 +2160,7 @@ describe("vlap.github.io headless browser verification", () => {
       "/cv/",
       "/cv/presentations/",
       "/cv/trainings/",
+      "/claims/",
       "/chronicle/",
       "/kinds/",
       "/kinds/note/",
@@ -2549,6 +2552,7 @@ describe("vlap.github.io headless browser verification", () => {
       ["/cv/trainings/", "Trainings & Certifications"],
       ["/cv/presentations/", "Selected Presentations"],
       ["/publications/", "Publications"],
+      ["/claims/", "Claims and evidence"],
     ]) {
       await navigateAndCheckErrors(cdp, `${serverObj.baseUrl}/cv/`);
       await cdp.eval(`document.querySelector('.cv-nav-link[href="${href}"]').click()`);
