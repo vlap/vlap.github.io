@@ -11,7 +11,7 @@ import tempfile
 import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlparse
 
 import pytest
 import tinycss2
@@ -2465,3 +2465,21 @@ def test_linkcheck_covers_claims() -> None:
     wf = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "linkcheck.yml").read_text(encoding="utf-8"))
     lychee = [s for s in wf["jobs"]["linkcheck"]["steps"] if "lychee" in str(s.get("uses", ""))]
     assert "public/claims/index.html" in lychee[0]["with"]["args"]
+
+
+CLAIM_EVIDENCE_KEYS = {"chronicle", "title", "doi", "url", "private", "text"}
+CLAIM_LINK_HOSTS = {"doi.org", "arxiv.org", "zenodo.org", "vlap.github.io"}
+
+
+def test_claims_evidence_is_public_only(built_site: Path) -> None:
+    """Chronicle evidence names public entries only; links go to the site or allowlisted hosts."""
+    public_ids = {e["id"] for e in _chronicle_entries()}
+    for claim in _claims():
+        for ev in claim["evidence"]:
+            assert set(ev) <= CLAIM_EVIDENCE_KEYS, ev
+            if "chronicle" in ev:
+                assert ev["chronicle"] in public_ids, ev["chronicle"]
+    soup = BeautifulSoup((built_site / "claims" / "index.html").read_text(encoding="utf-8"), "lxml")
+    for a in soup.select("li.claim a[href]"):
+        href = a["href"]
+        assert href.startswith("/chronicle/") or urlparse(href).hostname in CLAIM_LINK_HOSTS, href
