@@ -179,3 +179,42 @@
   event: Workshop University of Bath
   public: true
   details: poster
+- id: 2024-06-wmo-decadal-update
+  date: 2024-06
+  kind: milestone
+  row: Systems
+  public: true
+  title: BSC decadal predictions in the WMO Global Annual to Decadal Climate Update
+    2024–2028
+  story:
+    did: With BSC colleagues, ran the EC-Earth decadal prediction ensemble, postprocessed
+      it and delivered it to the WMO Lead Centre; BSC is one of four Global Producing
+      Centres.
+  links:
+    url: https://library.wmo.int/idurl/4/68910
+- id: 2025-05-wmo-decadal-update
+  date: 2025-05
+  kind: milestone
+  row: Systems
+  public: true
+  title: BSC decadal predictions in the WMO Global Annual to Decadal Climate Update
+    2025–2029
+  story:
+    did: With BSC colleagues, ran the EC-Earth decadal prediction ensemble, postprocessed
+      it and delivered it to the WMO Lead Centre; BSC is one of four Global Producing
+      Centres.
+  links:
+    url: https://wmo.int/media/37412
+- id: 2026-05-wmo-decadal-update
+  date: 2026-05
+  kind: milestone
+  row: Systems
+  public: true
+  title: BSC decadal predictions in the WMO Global Annual to Decadal Climate Update
+    2026–2035
+  story:
+    did: With BSC colleagues, ran the EC-Earth decadal prediction ensemble, postprocessed
+      it and delivered it to the WMO Lead Centre; BSC is one of four Global Producing
+      Centres.
+  links:
+    url: https://hadleyserver.metoffice.gov.uk/wmolc/WMO_GADCU_2026-2035.pdf

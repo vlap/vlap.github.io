@@ -55,6 +55,22 @@
   evidence:
   - doi: 10.1175/bams-d-20-0311.1
     url: https://doi.org/10.1175/bams-d-20-0311.1
+- id: wmo-yearly-delivery
+  text: Since 2024, I have helped deliver BSC's yearly decadal predictions, including
+    carbon-cycle predictions, for the WMO Global Annual to Decadal Climate Update
+  checked: '2026-12-17'
+  evidence:
+  - chronicle: 2024-06-wmo-decadal-update
+    title: BSC decadal predictions in the WMO Global Annual to Decadal Climate Update
+      2024–2028
+  - chronicle: 2025-05-wmo-decadal-update
+    title: BSC decadal predictions in the WMO Global Annual to Decadal Climate Update
+      2025–2029
+  - chronicle: 2026-05-wmo-decadal-update
+    title: BSC decadal predictions in the WMO Global Annual to Decadal Climate Update
+      2026–2035
+  - doi: 10.1175/bams-d-25-0139.1
+    url: https://doi.org/10.1175/bams-d-25-0139.1
 - id: enkf-assimilation
   text: Implemented ensemble Kalman filter (EnKF) and nudging methods in NEMO/EC-Earth3
     (1M+ variables)
