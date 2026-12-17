@@ -127,9 +127,17 @@ dots:
     x: 7.24
     y: 91.67
     key: false
-  2026-06-15-flowers-neural-fluid-solver:
-    x: 97.15
-    y: 25.0
+  2024-06-wmo-decadal-update:
+    x: 86.62
+    y: 41.67
+    key: false
+  2025-05-wmo-decadal-update:
+    x: 91.45
+    y: 41.67
+    key: false
+  2026-05-wmo-decadal-update:
+    x: 96.71
+    y: 41.67
     key: false
 colours:
 - '#2e1b84'
