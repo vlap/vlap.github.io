@@ -9,12 +9,21 @@
 
 - [Chronicle]({{ "chronicle/" | absURL }}): dated outputs, one page each
 - [CV, industry (PDF)]({{ "downloads/vladimir-lapin-cv-industry.pdf" | absURL }})
+- [CV, industry systems (PDF)]({{ "downloads/vladimir-lapin-cv-industry-systems.pdf" | absURL }})
 - [CV, research, full (PDF)]({{ "downloads/vladimir-lapin-cv-research-full.pdf" | absURL }})
 - [Publications]({{ "publications/" | absURL }})
+- [Claims and evidence]({{ "claims/" | absURL }}): each CV claim with its evidence
 {{- with $p.social }}
 - [ORCID]({{ .orcid }})
 - [GitHub]({{ .github }})
 - [Google Scholar]({{ .googlescholar }})
+{{- end }}
+{{- with hugo.Data.claims }}
+
+## Claims
+{{ range . }}
+- {{ .text | strings.FirstUpper }} (checked {{ .checked }}): {{ "claims/" | absURL }}#claim-{{ .id }}
+{{- end }}
 {{- end }}
 {{- with site.GetPage "/chronicle" }}
 {{- $entries := .RegularPages.ByDate.Reverse }}

@@ -3201,3 +3201,29 @@ a.hov-dot:focus-visible {
     height: 0.6rem;
     border-radius: 2px;
 }
+
+/* Claims page (/claims/) */
+.claims-list {
+    padding-inline-start: 1.25rem;
+}
+
+.claim + .claim {
+    margin-block-start: 1.25rem;
+}
+
+.claim-text {
+    margin-block-end: 0.35rem;
+}
+
+.claim-evidence {
+    margin-block: 0;
+    font-size: 0.9rem;
+}
+
+.claim-checked {
+    margin-block-start: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
+}

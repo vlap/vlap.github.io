@@ -9,6 +9,7 @@ REPO_ROOT := $(shell pwd)
 PYTHON := python3
 HUGO := hugo
 CV_DIR ?= ../cv
+CV_PYTHON := $(shell [ -x "$(CV_DIR)/tex/venv/bin/python" ] && echo "$(CV_DIR)/tex/venv/bin/python" || ([ -x "../cv/tex/venv/bin/python" ] && echo "../cv/tex/venv/bin/python" || echo python3))
 
 .PHONY: help sync build build-site serve deploy fetch-web-stats test test-browser scan verify
 
@@ -35,7 +36,7 @@ fetch-web-stats:
 
 sync:
 	@echo "==> Exporting CV bundle from $(CV_DIR)..."
-	@/home/volant/code/career/cv/tex/venv/bin/python $(CV_DIR)/tex/scripts/export_site_bundle.py --site-dir .
+	@$(CV_PYTHON) $(CV_DIR)/tex/scripts/export_site_bundle.py --site-dir .
 	@echo "==> Updating site statistics..."
 	@$(PYTHON) scripts/update_stats.py
 

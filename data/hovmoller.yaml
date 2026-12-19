@@ -33,12 +33,6 @@ eras:
   x0: 58.77
   x1: 100.0
 masks:
-- label: not yet catalogued
-  x0: 47.37
-  x1: 50.88
-- label: not yet catalogued
-  x0: 59.21
-  x1: 89.47
 - label: ''
   x0: 50.88
   x1: 59.21
@@ -127,9 +121,137 @@ dots:
     x: 7.24
     y: 91.67
     key: false
-  2026-06-15-flowers-neural-fluid-solver:
+  2026-06-recipe-system:
     x: 97.15
+    y: 41.67
+    key: true
+  2026-twg-prototype-prediction-system:
+    x: 99.34
+    y: 41.67
+    key: true
+  2026-cvc-seminar-ai-agents:
+    x: 99.34
     y: 25.0
+    key: false
+  2026-09-pisces-inidata:
+    x: 98.46
+    y: 75.0
+    key: false
+  2024-06-wmo-decadal-update:
+    x: 86.62
+    y: 41.67
+    key: false
+  2025-05-wmo-decadal-update:
+    x: 91.45
+    y: 41.67
+    key: false
+  2026-05-wmo-decadal-update:
+    x: 96.71
+    y: 41.67
+    key: false
+  2026-06-bams-co2-predictions:
+    x: 97.15
+    y: 58.33
+    key: false
+  2026-09-cvc-commons:
+    x: 98.46
+    y: 25.0
+    key: true
+  2014-08-baro-tides-fd:
+    x: 34.87
+    y: 91.67
+    key: false
+  2014-09-internal-tides-fd:
+    x: 35.31
+    y: 91.67
+    key: false
+  2025-11-prediction-data-workflow:
+    x: 94.08
+    y: 41.67
+    key: false
+  2023-02-ecearth4-maintainer:
+    x: 79.61
+    y: 58.33
+    key: false
+  2011-02-couette-plastic:
+    x: 16.45
+    y: 91.67
+    key: false
+  2011-06-stokes-shocks:
+    x: 18.2
+    y: 75.0
+    key: false
+  2011-11-rimming-shocks:
+    x: 20.39
+    y: 91.67
+    key: false
+  2013-01-wave-over-reflection:
+    x: 26.54
+    y: 75.0
+    key: false
+  2013-11-rotating-cylinder-instability:
+    x: 30.92
+    y: 75.0
+    key: false
+  2014-08-barotropic-tide-assessment:
+    x: 34.87
+    y: 91.67
+    key: false
+  2014-12-hydraulic-jumps-plate:
+    x: 36.62
+    y: 75.0
+    key: false
+  2020-08-omip2-ocean-sea-ice:
+    x: 66.45
+    y: 58.33
+    key: false
+  2022-04-wmo-decadal-2021-25:
+    x: 75.22
+    y: 41.67
+    key: false
+  2022-05-arctic-sea-ice-assimilation:
+    x: 75.66
+    y: 91.67
+    key: false
+  2022-08-pdo-arctic-sea-ice:
+    x: 76.97
+    y: 75.0
+    key: false
+  2024-10-ocean-bgc-reconstructions:
+    x: 88.38
+    y: 58.33
+    key: false
+  2024-12-aera-mip-carbon-cycle:
+    x: 89.25
+    y: 58.33
+    key: false
+  2025-03-arctic-sea-ice-decadal:
+    x: 90.57
+    y: 75.0
+    key: false
+  2025-03-ecearth3-multidecadal-predictions:
+    x: 90.57
+    y: 41.67
+    key: false
+  2025-09-ecearth3-volcanic-forcing:
+    x: 93.2
+    y: 58.33
+    key: false
+  2025-10-ecearth3-tropical-pacific:
+    x: 93.64
+    y: 58.33
+    key: false
+  2026-02-valencia-precipitation-sst:
+    x: 95.39
+    y: 75.0
+    key: false
+  2026-04-convection-deep-ocean-carbon:
+    x: 96.27
+    y: 75.0
+    key: false
+  2026-07-pisces-mesopelagic-carbon:
+    x: 97.59
+    y: 58.33
     key: false
 colours:
 - '#2e1b84'

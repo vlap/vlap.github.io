@@ -12,7 +12,7 @@ Projects I am on now, the public code, and some older simulations. If something 
 
 - **Auto-EC-Earth4** — I co-lead the Autosubmit workflow for 50–100 member decadal ensembles (CMIP7, WMO/DCPP).
 - **EC-Earth4 performance** — single precision, load balancing and MPI tuning; coupled runs are 2–3× faster.
-- **Emulators in EC-Earth4** — interfaces to couple neural emulators, and a GNN ocean biogeochemistry emulator with mass-conservation checks.
+- **Emulators & BGC initialization in EC-Earth4** — advising the ai4pisces team on coupling neural emulators to NEMO through FTorch, and building reproducible PISCES initial conditions (`pisces-inidata`).
 - **OpenIFS tracer mass conservation** in CY48R1.1.
 
 ## Software

@@ -22,6 +22,7 @@ Operating rules, voice, IA, and workflows for `vlap.github.io`.
 - **Work (`/work/`):** Intro, current projects, `curated_software.yaml` cards (1 sentence, no equations), `simulation_gallery` at bottom, 5 latest publications + `/publications/` link.
 - **Chronicle (`/chronicle/`, `/chronicle/<id>/`):** Built from `data/chronicle.yaml`, an export of the private cv chronicle (public entries only). Add entries in the cv repo. Never edit the file by hand here. The `kinds` (`/kinds/<kind>/`) and `rows` (`/rows/<row>/`) taxonomies come from chronicle entries, not from essays.
 - **Essays (`/posts/<slug>/`):** Stay at their URLs. An essay appears in the Chronicle only through a cv chronicle entry. Lab Notes: `tags: ["lab-note"]`, `draft: true`, `150–400` words, optional `.png` (`publish-note`). `static/slides/` holds new talks. Never auto-generate empty publication micro-posts.
+- **Claims (`/claims/`):** From `data/claims.yaml` (cv export). Private evidence shows only as "details on request". Never edit by hand.
 - **Machine files:** `/llms.txt` and profile-driven JSON-LD. `.github/workflows/linkcheck.yml` checks links weekly.
 - **CV (`/cv/`):** 2 PDF buttons (`vladimir-lapin-cv-research-full.pdf`, `vladimir-lapin-cv-industry.pdf`), tools line, `cv_timeline`, `cv_data` linking presentations to published `talk` posts matching `event` and `year`.
 - **Publications (`/publications/`):** Linked from Work/CV; OpenAlex metrics intro + counter-chronological filterable feed.

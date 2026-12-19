@@ -1,0 +1,111 @@
+- id: ece4-comaintain
+  text: Co-maintain the EC-Earth4 model across 30 European institutes
+  checked: '2026-12-14'
+  evidence:
+  - chronicle: 2023-02-ecearth4-maintainer
+    title: Maintainer of the EC-Earth4 community Earth system model
+  - private: Internal record (details on request)
+- id: mentor-juniors
+  text: mentor junior engineers
+  checked: '2026-12-14'
+  evidence:
+  - private: Internal record (details on request)
+- id: prototype-architecture
+  text: Designed the architecture of the EC-Earth4 prototype prediction system and
+    led its delivery with a team of four
+  checked: '2026-12-14'
+  evidence:
+  - chronicle: 2026-twg-prototype-prediction-system
+    title: Prototype prediction system with EC-Earth4
+  - private: Internal record (details on request)
+- id: saveic-contract
+  text: the SaveIC data contract for initial states
+  checked: '2026-12-14'
+  evidence:
+  - private: Internal record (details on request)
+  - private: 8+ merge requests
+- id: auto-ece4-colead
+  text: Co-lead Auto-EC-Earth4 (Autosubmit/Slurm)
+  checked: '2026-12-14'
+  evidence:
+  - chronicle: 2026-06-recipe-system
+    title: Layered recipe system for EC-Earth4 experiments
+  - private: Internal record (details on request)
+  - private: 'Auto-EC-Earth4 repository on the BSC GitLab: co-lead role and merge
+      requests (details on request)'
+- id: recipe-system
+  text: removed duplicated experiment settings between EC-Earth4 and Auto-EC-Earth4
+  checked: '2026-12-14'
+  evidence:
+  - chronicle: 2026-06-recipe-system
+    title: Layered recipe system for EC-Earth4 experiments
+- id: ece4-speedup
+  text: cutting runtime by 2–3× for Destination Earth and CMIP7
+  checked: '2026-12-14'
+  evidence:
+  - private: Runtime measurements in Auto-EC-Earth4 performance work items (details
+      on request)
+- id: anderson-spinup
+  text: Applied Anderson acceleration to speed up the spin-up of ocean biogeochemistry
+  checked: '2026-12-14'
+  evidence:
+  - private: Internal record (details on request)
+- id: ai-adoption
+  text: Built Climate Commons, where AI agents propose reviewable changes and CI verifies
+    them; presented AI agents to the group
+  checked: '2026-12-14'
+  evidence:
+  - chronicle: 2026-09-cvc-commons
+    title: cvc-commons
+  - chronicle: 2026-cvc-seminar-ai-agents
+    title: Physics, Information & AI Agents in Climate Research
+- id: wmo-predictions
+  text: Ran 50–100 member decadal predictions for the WMO Climate Update
+  checked: '2026-12-14'
+  evidence:
+  - doi: 10.1175/bams-d-20-0311.1
+    url: https://doi.org/10.1175/bams-d-20-0311.1
+- id: wmo-yearly-delivery
+  text: Since 2024, I have helped deliver BSC's yearly decadal predictions, including
+    carbon-cycle predictions, for the WMO Global Annual to Decadal Climate Update
+  checked: '2026-12-17'
+  evidence:
+  - chronicle: 2024-06-wmo-decadal-update
+    title: BSC decadal predictions in the WMO Global Annual to Decadal Climate Update
+      2024–2028
+  - chronicle: 2025-05-wmo-decadal-update
+    title: BSC decadal predictions in the WMO Global Annual to Decadal Climate Update
+      2025–2029
+  - chronicle: 2026-05-wmo-decadal-update
+    title: BSC decadal predictions in the WMO Global Annual to Decadal Climate Update
+      2026–2035
+  - doi: 10.1175/bams-d-25-0139.1
+    url: https://doi.org/10.1175/bams-d-25-0139.1
+- id: enkf-assimilation
+  text: Implemented ensemble Kalman filter (EnKF) and nudging methods in NEMO/EC-Earth3
+    (1M+ variables)
+  checked: '2026-12-14'
+  evidence:
+  - doi: 10.1088/1748-9326/ac6c9b
+    url: https://doi.org/10.1088/1748-9326/ac6c9b
+- id: tide-solver
+  text: Built a parallel spectral–finite-difference solver from scratch for barotropic
+    and baroclinic tides at 2 arc-minute resolution
+  checked: '2026-12-14'
+  evidence:
+  - doi: 10.1002/2014rg000450
+    url: https://doi.org/10.1002/2014rg000450
+  - chronicle: 2014-04-egu2014
+    title: Global modelling of surface and internal tides
+  - chronicle: 2014-08-baro-tides-fd
+    title: 'baro_tides_fd: global finite-difference solver for barotropic ocean tides'
+  - chronicle: 2014-09-internal-tides-fd
+    title: 'internal_tides_fd: global barotropic and internal tide solver with vertical
+      mode decomposition'
+- id: boundary-scheme
+  text: where I developed a novel second-order C-grid boundary scheme that removes
+    O(1) staircase errors at irregular boundaries
+  checked: '2026-12-14'
+  evidence:
+  - chronicle: 2014-07-climathnet-2014
+    title: Accuracy of finite-difference ocean models with staircased boundaries
