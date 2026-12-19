@@ -747,6 +747,8 @@ describe("vlap.github.io headless browser verification", () => {
       "/categories/",
       "/404.html",
       "/posts/2026-06-15-neural-surrogates-shallow-water-equations/",
+      "/posts/2026-11-26-ec-earth4-prototype-prediction-system/",
+      "/posts/2026-11-20-physics-information-ai-agents-climate-research/",
       "/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/",
       "/posts/2013-06-21-ams19-global-modelling-surface-internal-tides/",
     ];
@@ -1767,7 +1769,7 @@ describe("vlap.github.io headless browser verification", () => {
     );
     assert.equal(
       homeProse.focus,
-      "Current Focus: Preparing EC-Earth4 for CMIP7 on MareNostrum 5, tracer mass conservation in OpenIFS, and coupling neural emulators to EC-Earth4.",
+      "Current Focus: Preparing EC-Earth4 for CMIP7 on MareNostrum 5, tracer mass conservation in OpenIFS, and advising on coupling neural emulators to NEMO through FTorch.",
     );
     assert.equal(homeProse.links.length, 3);
     assert.deepEqual(
@@ -1807,7 +1809,7 @@ describe("vlap.github.io headless browser verification", () => {
     assert.deepEqual(workProse.projects, [
       "Auto-EC-Earth4 — I co-lead the Autosubmit workflow for 50–100 member decadal ensembles (CMIP7, WMO/DCPP).",
       "EC-Earth4 performance — single precision, load balancing and MPI tuning; coupled runs are 2–3× faster.",
-      "Emulators in EC-Earth4 — interfaces to couple neural emulators, and a GNN ocean biogeochemistry emulator with mass-conservation checks.",
+      "Emulators & BGC initialization in EC-Earth4 — advising the ai4pisces team on coupling neural emulators to NEMO through FTorch, and building reproducible PISCES initial conditions (pisces-inidata).",
       "OpenIFS tracer mass conservation in CY48R1.1.",
     ]);
     assert.deepEqual(workProse.software, [
@@ -2159,6 +2161,8 @@ describe("vlap.github.io headless browser verification", () => {
       "/categories/",
       "/404.html",
       "/posts/2026-06-15-neural-surrogates-shallow-water-equations/",
+      "/posts/2026-11-26-ec-earth4-prototype-prediction-system/",
+      "/posts/2026-11-20-physics-information-ai-agents-climate-research/",
       "/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/",
       "/posts/2013-06-21-ams19-global-modelling-surface-internal-tides/",
     ];

@@ -10,7 +10,7 @@ bio: 'I am a Senior Research Engineer at the Barcelona Supercomputing Center. I 
   have become too expensive to improve, and I think AI tools and automated verification
   can make that work affordable again.'
 current_focus: Preparing EC-Earth4 for CMIP7 on MareNostrum 5, tracer mass conservation
-  in OpenIFS, and coupling neural emulators to EC-Earth4.
+  in OpenIFS, and advising on coupling neural emulators to NEMO through FTorch.
 social:
   github: https://github.com/vlap
   linkedin: https://linkedin.com/in/vladimir-lapin

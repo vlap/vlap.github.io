@@ -179,6 +179,68 @@
   event: Workshop University of Bath
   public: true
   details: poster
+- id: 2026-06-recipe-system
+  date: 2026-06
+  kind: code
+  row: Systems
+  public: true
+  key: true
+  title: Layered recipe system for EC-Earth4 experiments
+  story:
+    noticed: EC-Earth4 and Auto-EC-Earth4 each kept their own copy of the experiment
+      settings, and the copies drifted apart.
+    others: Copying an old experiment and editing it by hand was how experiments were
+      made.
+    did: 'Built one layered recipe system: base, platform, recipe, user defaults,
+      command-line overrides.'
+    changed: 'It is now the main interface of Auto-EC-Earth4: each new experiment''s
+      configuration is generated and validated through it.'
+  links:
+    repo: https://github.com/vlap/ece4-exp
+- id: 2026-twg-prototype-prediction-system
+  date: 2026-11
+  kind: talk
+  row: Systems
+  public: true
+  key: true
+  title: Prototype prediction system with EC-Earth4
+  event: EC-Earth TWG/GA meeting
+  story:
+    noticed: Operational seasonal, decadal, and carbon forecast runs relied on manual
+      cross-host relays, ad-hoc restart folders, and late CMIP vocabulary fixes.
+    did: Presented the four-pillar EC-Earth4 prototype prediction architecture, the
+      unified SaveIC restart contract, a three-tier GCM-to-ESM roadmap, and integration
+      lessons from the first OMIP-to-coupled smoke test.
+    changed: Framed three consortium production decisions on online XIOS vs. offline
+      pycmor regridding, early CMIP7 vocabulary registration, and non-January-1 vegetation
+      initialization.
+- id: 2026-cvc-seminar-ai-agents
+  date: 2026-11
+  kind: talk
+  row: AI
+  public: true
+  title: Physics, Information & AI Agents in Climate Research
+  event: CVC seminar, BSC
+  location: Barcelona
+  story:
+    noticed: Physical modeling and AI coding agents are often treated as separate
+      worlds, while cheap code generation shifts the engineering bottleneck downstream
+      to verification.
+    did: Mapped classical physics, numerical PDE solvers, and machine learning onto
+      three shared moves (state compression, evolution control, and stability/adjoint
+      computation) and framed AI agents as closed-loop data assimilation against deterministic
+      CI and conservation checks.
+- id: 2026-09-pisces-inidata
+  date: 2026-09
+  kind: code
+  row: Physics
+  public: true
+  title: pisces-inidata
+  story:
+    did: Built a reproducible generator of PISCES initial conditions for any NEMO
+      grid, with a validation scoreboard against the reference.
+  links:
+    repo: https://github.com/vlap/pisces-inidata
 - id: 2024-06-wmo-decadal-update
   date: 2024-06
   kind: milestone
@@ -218,3 +280,251 @@
       Centres.
   links:
     url: https://hadleyserver.metoffice.gov.uk/wmolc/WMO_GADCU_2026-2035.pdf
+- id: 2026-06-bams-co2-predictions
+  date: 2026-06
+  kind: paper
+  row: Models
+  public: true
+  title: Multi-model reconstructions and predictions of the CO2 fluxes and atmospheric
+    CO2 variations
+  links:
+    doi: 10.1175/bams-d-25-0139.1
+    bib: Hongmei2026
+- id: 2026-09-cvc-commons
+  date: 2026-09
+  kind: code
+  row: AI
+  public: true
+  key: true
+  title: cvc-commons
+  story:
+    did: 'A living documentation system for climate workflows: human authority for
+      science, CI as the arbiter, agents propose reviewable changes.'
+  links:
+    repo: https://github.com/vlap/cvc-commons
+- id: 2014-08-baro-tides-fd
+  date: 2014-08
+  kind: code
+  row: Numerics
+  public: true
+  title: 'baro_tides_fd: global finite-difference solver for barotropic ocean tides'
+  links:
+    repo: https://github.com/vlap/baro_tides_fd
+- id: 2014-09-internal-tides-fd
+  date: 2014-09
+  kind: code
+  row: Numerics
+  public: true
+  title: 'internal_tides_fd: global barotropic and internal tide solver with vertical
+    mode decomposition'
+  links:
+    repo: https://github.com/vlap/internal_tides_fd
+- id: 2025-11-prediction-data-workflow
+  date: 2025-11
+  kind: code
+  row: Systems
+  public: true
+  title: 'prediction-data-workflow: preprocessing and interpolation pipeline for climate
+    predictions'
+  links:
+    repo: https://github.com/vlap/prediction-data-workflow
+- id: 2023-02-ecearth4-maintainer
+  date: 2023-02
+  kind: milestone
+  row: Models
+  public: true
+  title: Maintainer of the EC-Earth4 community Earth system model
+  links:
+    url: https://ec-earth.org/ec-earth/ec-earth4/
+- id: 2011-02-couette-plastic
+  date: 2011-02
+  kind: paper
+  row: Numerics
+  public: true
+  title: Stability of the Couette flow of ideal rigid-plastic bodies
+  links:
+    doi: 10.3103/s0027133011010018
+    bib: Lapin_2011
+- id: 2011-06-stokes-shocks
+  date: 2011-06
+  kind: paper
+  row: Physics
+  public: true
+  title: Shock waves in Stokes flows down an inclined plate
+  links:
+    doi: 10.1103/PhysRevE.83.066321
+    bib: Benilov2011
+- id: 2011-11-rimming-shocks
+  date: 2011-11
+  kind: paper
+  row: Numerics
+  public: true
+  title: On rimming flows with shocks
+  links:
+    doi: 10.1007/s10665-011-9512-2
+    bib: Benilov_2011
+- id: 2013-01-wave-over-reflection
+  date: 2013-01
+  kind: paper
+  row: Physics
+  public: true
+  title: On resonant over-reflection of waves by jets
+  links:
+    doi: 10.1080/03091929.2012.709515
+    bib: Benilov2013
+- id: 2013-11-rotating-cylinder-instability
+  date: 2013-11
+  kind: paper
+  row: Physics
+  public: true
+  title: Inertial instability of flows on the inside or outside of a rotating horizontal
+    cylinder
+  links:
+    doi: 10.1017/jfm.2013.530
+    bib: Benilov_2013
+- id: 2014-08-barotropic-tide-assessment
+  date: 2014-08
+  kind: paper
+  row: Numerics
+  public: true
+  title: Accuracy assessment of global barotropic ocean tide models
+  links:
+    doi: 10.1002/2014rg000450
+    bib: Stammer_2014
+- id: 2014-12-hydraulic-jumps-plate
+  date: 2014-12
+  kind: paper
+  row: Physics
+  public: true
+  title: 'An example where lubrication theory comes short: hydraulic jumps in a flow
+    down an inclined plate'
+  links:
+    doi: 10.1017/jfm.2014.719
+    bib: Benilov_2014
+- id: 2020-08-omip2-ocean-sea-ice
+  date: 2020-08
+  kind: paper
+  row: Models
+  public: true
+  title: Evaluation of global ocean–sea-ice model simulations based on the experimental
+    protocols of the Ocean Model Intercomparison Project phase 2 (OMIP-2)
+  links:
+    doi: 10.5194/gmd-13-3643-2020
+    bib: Tsujino_2020
+- id: 2022-04-wmo-decadal-2021-25
+  date: 2022-04
+  kind: paper
+  row: Systems
+  public: true
+  title: 'WMO Global Annual to Decadal Climate Update: A Prediction for 2021–25'
+  links:
+    doi: 10.1175/bams-d-20-0311.1
+    bib: Hermanson_2022
+- id: 2022-05-arctic-sea-ice-assimilation
+  date: 2022-05
+  kind: paper
+  row: Numerics
+  public: true
+  title: Added value of assimilating springtime Arctic sea ice concentration in summer-fall
+    climate predictions
+  links:
+    doi: 10.1088/1748-9326/ac6c9b
+    bib: Acosta_Navarro_2022
+- id: 2022-08-pdo-arctic-sea-ice
+  date: 2022-08
+  kind: paper
+  row: Physics
+  public: true
+  title: Pacific Decadal Oscillation modulates the Arctic sea-ice loss influence on
+    the midlatitude atmospheric circulation in winter
+  links:
+    doi: 10.5194/wcd-3-845-2022
+    bib: Simon_2022
+- id: 2024-10-ocean-bgc-reconstructions
+  date: 2024-10
+  kind: paper
+  row: Models
+  public: true
+  title: Ocean biogeochemical reconstructions to estimate historical ocean CO2 uptake
+  links:
+    doi: 10.5194/esd-15-1255-2024
+    bib: Raffaele2024
+- id: 2024-12-aera-mip-carbon-cycle
+  date: 2024-12
+  kind: paper
+  row: Models
+  public: true
+  title: 'AERA-MIP: emission pathways, remaining budgets, and carbon cycle dynamics
+    compatible with 1.5 and 2 °C global warming stabilization'
+  links:
+    doi: 10.5194/esd-15-1591-2024
+    bib: Silvy_2024
+- id: 2025-03-arctic-sea-ice-decadal
+  date: 2025-03
+  kind: paper
+  row: Physics
+  public: true
+  title: Arctic sea-ice loss drives a strong regional atmospheric response over the
+    North Pacific and North Atlantic on decadal scales
+  links:
+    doi: 10.1038/s43247-025-02059-w
+    bib: Cvijanovic_2025
+- id: 2025-03-ecearth3-multidecadal-predictions
+  date: 2025-03
+  kind: paper
+  row: Systems
+  public: true
+  title: Multi-decadal initialized climate predictions using the EC-Earth3 global
+    climate model
+  links:
+    doi: 10.5194/egusphere-2025-1208
+    bib: Mahmood_2025
+- id: 2025-09-ecearth3-volcanic-forcing
+  date: 2025-09
+  kind: paper
+  row: Models
+  public: true
+  title: 'The sensitivity of EC-Earth3 decadal predictions to the choice of volcanic
+    forcing dataset: insights for the next major eruption'
+  links:
+    doi: 10.5194/gmd-18-6239-2025
+    bib: Roberto2025
+- id: 2025-10-ecearth3-tropical-pacific
+  date: 2025-10
+  kind: paper
+  row: Models
+  public: true
+  title: Comparing the seasonal predictability of the Tropical Pacific variability
+    in EC-Earth3 at two horizontal resolutions
+  links:
+    doi: 10.5194/egusphere-2025-4658
+    bib: Carr_ric_2025
+- id: 2026-02-valencia-precipitation-sst
+  date: 2026-02
+  kind: paper
+  row: Physics
+  public: true
+  title: The key role of Mediterranean and North Atlantic sea surface temperatures
+    on the 2024 record-breaking Valencia precipitation event
+  links:
+    doi: 10.1016/j.wace.2026.100877
+    bib: Ramiro2026
+- id: 2026-04-convection-deep-ocean-carbon
+  date: 2026-04
+  kind: paper
+  row: Physics
+  public: true
+  title: Convection injects labile particulate organic carbon to the deep ocean
+  links:
+    doi: 10.1126/sciadv.aee6883
+    bib: Mart2026
+- id: 2026-07-pisces-mesopelagic-carbon
+  date: 2026-07
+  kind: paper
+  row: Models
+  public: true
+  title: 'Dissecting mesopelagic particulate organic carbon budgets in the North Atlantic:
+    A mechanistic diagnosis and evaluation of PISCESv2_RC'
+  links:
+    doi: 10.5194/bg-23-4083-2026
+    bib: M2026

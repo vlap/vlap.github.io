@@ -9,6 +9,7 @@
 
 - [Chronicle]({{ "chronicle/" | absURL }}): dated outputs, one page each
 - [CV, industry (PDF)]({{ "downloads/vladimir-lapin-cv-industry.pdf" | absURL }})
+- [CV, industry systems (PDF)]({{ "downloads/vladimir-lapin-cv-industry-systems.pdf" | absURL }})
 - [CV, research, full (PDF)]({{ "downloads/vladimir-lapin-cv-research-full.pdf" | absURL }})
 - [Publications]({{ "publications/" | absURL }})
 - [Claims and evidence]({{ "claims/" | absURL }}): each CV claim with its evidence

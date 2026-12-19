@@ -7,9 +7,9 @@ employment:
       - lead: "Prediction Workflows:"
         text: "I co-lead Auto-EC-Earth4 (Autosubmit/Slurm), building automated production DAG workflows from initial-condition generation and 50–100 member ensemble runs to postprocessing and evaluation against observations for CMIP7 and WMO/DCPP."
       - lead: "Coupled Model Development & Tuning:"
-        text: "Co-maintain the EC-Earth4 coupled model across a consortium of 30 European institutes; implemented single-precision execution, load balancing, and MPI optimizations cutting coupled runtime by 2–3× for Destination Earth and CMIP7."
-      - lead: "Hybrid ML & Verification:"
-        text: "Designed interfaces to couple neural emulators with EC-Earth4, adapted the Flowers neural PDE solver for 3D tracers, co-developed a GNN ocean biogeochemistry emulator, and trained GNNs in Anemoi with automated mass-conservation and drift checks."
+        text: "Co-maintain the EC-Earth4 model across 30 European institutes; implemented single-precision execution, load balancing, and MPI optimizations cutting coupled runtime by 2–3× for Destination Earth and CMIP7."
+      - lead: "Hybrid ML:"
+        text: "Advised the ai4pisces team on coupling neural emulators to NEMO through FTorch."
   - title: Recognized Research Engineer (R2)
     dates: "03/2019 – 03/2025"
     institution: Barcelona Supercomputing Center (BSC)
@@ -41,7 +41,7 @@ employment:
       - lead: "Global Tide & Internal Wave Solver:"
         text: "Built a parallel spectral-finite-difference solver from scratch for barotropic and baroclinic tides at 2 arc-minute resolution (1M+ unknowns, Fortran/MPI) and validated wave energy dissipation against global observations (Rev. Geophys., 2014)."
       - lead: "Boundary Discretization:"
-        text: "Improved finite-difference accuracy at coastlines, where I developed a novel second-order C-grid boundary scheme removing O(1) staircase errors at irregular boundaries (Ocean Modelling, 2014)."
+        text: "Improved finite-difference accuracy at coastlines, where I developed a novel second-order C-grid boundary scheme removing O(1) staircase errors at irregular boundaries."
 
 education:
   - title: PhD in Applied Mathematics

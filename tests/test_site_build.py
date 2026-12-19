@@ -33,7 +33,6 @@ KATEX_EXPECTED = {
     ),
 }
 
-# shortcut: no published essay has math since the Flowers essay was unpublished (2026-12-14); add the next one here.
 KATEX_PAGES: list[str] = []
 
 
@@ -448,10 +447,12 @@ def test_404_excluded_from_sitemap_and_rss_and_no_index_json(built_site: Path) -
     rss_root = ET.fromstring((built_site / "index.xml").read_text(encoding="utf-8"))
     rss_links = [el.text or "" for el in rss_root.findall("./channel/item/link")]
     expected_post_suffixes = {
+        "/posts/2026-11-26-ec-earth4-prototype-prediction-system/",
+        "/posts/2026-11-20-physics-information-ai-agents-climate-research/",
         "/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/",
         "/posts/2013-06-21-ams19-global-modelling-surface-internal-tides/",
     }
-    assert len(rss_links) == 2, f"Expected exact 2 Log items in index.xml, got {len(rss_links)}: {rss_links}"
+    assert len(rss_links) == 4, f"Expected exact 4 Log items in index.xml, got {len(rss_links)}: {rss_links}"
     assert not any(link.endswith("/404/") or link.endswith("/404.html") for link in rss_links), (
         "404 page leaked into index.xml"
     )
@@ -552,7 +553,7 @@ def test_hugo_toml_nav_social_and_post_chrome(
         for rel, soup in non_redirect_html_pages
         if len(rel.parts) == 3 and rel.parts[0] == "posts" and rel.parts[2] == "index.html"
     ]
-    assert len(post_pages) == 2, f"Expected 2 built post pages, got {len(post_pages)}"
+    assert len(post_pages) == 4, f"Expected 4 built post pages, got {len(post_pages)}"
 
     code_posts = 0
     for rel, soup in post_pages:
@@ -571,8 +572,7 @@ def test_hugo_toml_nav_social_and_post_chrome(
             code_posts += 1
             scripts = "\n".join(s.get_text() for s in soup.find_all("script"))
             assert "copy-code" in scripts, f"Missing copy-code script on post with <pre><code>: {rel}"
-    # shortcut: no published essay has code blocks since the Flowers essay was unpublished (2026-12-14); add the next one here.
-    assert code_posts >= 0
+    assert code_posts >= 1
 
     for rel, soup in non_redirect_html_pages:
         assert soup.find("a", href=re.compile(r"/tools/")) is None, f"Dead /tools/ link found on {rel}"
@@ -926,6 +926,8 @@ def test_heading_hierarchy_no_skipped_levels(
         "claims/index.html",
         "kinds/index.html",
         "kinds/talk/index.html",
+        "posts/2026-11-26-ec-earth4-prototype-prediction-system/index.html",
+        "posts/2026-11-20-physics-information-ai-agents-climate-research/index.html",
         "posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/index.html",
         "posts/2013-06-21-ams19-global-modelling-surface-internal-tides/index.html",
     ):
@@ -1057,10 +1059,12 @@ def test_cv_two_pdf_buttons_tools_and_talk_links(built_site: Path) -> None:
 
     pres_soup = BeautifulSoup((built_site / "cv" / "presentations" / "index.html").read_text(encoding="utf-8"), "lxml")
     assert pres_soup.select("details.cv-section-details") == []
-    assert len(pres_soup.select(".cv-item")) == 21
+    assert len(pres_soup.select(".cv-item")) == 23
 
-    # Verify EGU2014 (2014) and AMS 19th (2013) link to their Log talk pages on /cv/presentations/
+    # Verify EGU2014 (2014), AMS 19th (2013), and 2026 talks link to their Log talk pages on /cv/presentations/
     for event_name, expected_slug in (
+        ("EC-Earth TWG/GA meeting", "/posts/2026-11-26-ec-earth4-prototype-prediction-system/"),
+        ("CVC seminar, BSC", "/posts/2026-11-20-physics-information-ai-agents-climate-research/"),
         ("EGU2014", "/posts/2014-04-28-egu2014-global-modelling-surface-internal-tides/"),
         ("19th Conference on Atmospheric and Oceanic Fluid Dynamics of the AMS", "/posts/2013-06-21-ams19-global-modelling-surface-internal-tides/"),
     ):
@@ -1627,7 +1631,7 @@ def test_m4_section6_verbatim_prose(
     )
     expected_focus = (
         "Preparing EC-Earth4 for CMIP7 on MareNostrum 5, tracer mass conservation in OpenIFS, "
-        "and coupling neural emulators to EC-Earth4."
+        "and advising on coupling neural emulators to NEMO through FTorch."
     )
     expected_home_links = [
         ("Collaborate", "/work/", "what I work on, the code, and how to reach me."),
@@ -1641,7 +1645,7 @@ def test_m4_section6_verbatim_prose(
     expected_work_projects = [
         "Auto-EC-Earth4 — I co-lead the Autosubmit workflow for 50–100 member decadal ensembles (CMIP7, WMO/DCPP).",
         "EC-Earth4 performance — single precision, load balancing and MPI tuning; coupled runs are 2–3× faster.",
-        "Emulators in EC-Earth4 — interfaces to couple neural emulators, and a GNN ocean biogeochemistry emulator with mass-conservation checks.",
+        "Emulators & BGC initialization in EC-Earth4 — advising the ai4pisces team on coupling neural emulators to NEMO through FTorch, and building reproducible PISCES initial conditions (pisces-inidata).",
         "OpenIFS tracer mass conservation in CY48R1.1.",
     ]
     expected_software = [
@@ -2276,10 +2280,8 @@ def test_entry_pages_have_meta_description(built_site: Path) -> None:
         soup = BeautifulSoup((built_site / "chronicle" / entry_id / "index.html").read_text(encoding="utf-8"), "lxml")
         return soup.select_one("meta[name=description]")["content"]
     assert desc("2014-04-egu2014") == "EGU2014, Vienna \u00b7 talk \u00b7 Physics"
-    no_event = next((e for e in _chronicle_entries() if not e.get("event")), None)
-    # shortcut: no public entry has a chronicle entry without event since the Flowers essay was unpublished (2026-12-14); add the next one here.
-    if no_event:
-        assert desc(no_event["id"]) == f"{no_event['kind']} \u00b7 {no_event['row']}"
+    no_event = next(e for e in _chronicle_entries() if not e.get("event"))
+    assert desc(no_event["id"]) == f"{no_event['kind']} \u00b7 {no_event['row']}"
 
 
 def test_taxonomy_list_shows_entry_date_not_invented_day(built_site: Path) -> None:
@@ -2339,9 +2341,8 @@ def test_hovmoller_chronicle_has_one_dot_link_per_entry(built_site: Path) -> Non
     assert len(dots) == len(_chronicle_entries())
     assert all(d.get("aria-label") and d.get("title") and "/chronicle/" in d["href"] for d in dots)
     assert [li.get_text(strip=True) for li in fig.select("ol.hov-rows li")] == DISPLAY_ROWS
-    assert "smaller share" in fig.select_one("figcaption").get_text() and "share of recorded work" in fig.select_one("figcaption").get_text() and "not yet catalogued" in fig.get_text()
-    widths = [float(m["style"].split("width:")[1].rstrip("%;")) for m in fig.select(".hov-mask")]
-    assert widths and min(widths) >= 10, widths  # narrow masks stay hatched but unlabelled
+    assert "smaller share" in fig.select_one("figcaption").get_text() and "share of recorded work" in fig.select_one("figcaption").get_text() and "not yet catalogued" not in fig.get_text()
+    assert fig.select(".hov-mask") == []
 
 
 def test_hovmoller_home_is_one_link(built_site: Path) -> None:
