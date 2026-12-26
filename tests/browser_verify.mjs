@@ -2219,7 +2219,7 @@ describe("vlap.github.io headless browser verification", () => {
       await runHugoBuild(draftsDir, draftServer.baseUrl, ["--buildDrafts"]);
       await navigateAndCheckErrors(
         cdp,
-        `${draftServer.baseUrl}/posts/2026-09-24-openifs-mass-conservation-stochastic-rounding/`,
+        `${draftServer.baseUrl}/posts/2026-07-20-scaling-python-hpc-uv-lustre/`,
       );
       const tableCheck = await cdp.eval(`(() => {
         const tables = [...document.querySelectorAll('.post-content table')];
@@ -2261,7 +2261,7 @@ describe("vlap.github.io headless browser verification", () => {
           tdDelta,
         };
       })()`);
-      assert.ok(tableCheck.tableCount > 0, "Expected wide <table> in drafted OpenIFS post");
+      assert.ok(tableCheck.tableCount > 0, "Expected wide <table> in drafted uv/Lustre post");
       assert.equal(tableCheck.allBlockAuto, true);
       assert.ok(tableCheck.scrollWidth <= 375, `Drafted table overflowed 375px: ${tableCheck.scrollWidth}`);
       assert.equal(tableCheck.tdTabular, true);

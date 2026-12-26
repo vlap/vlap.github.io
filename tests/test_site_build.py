@@ -1309,7 +1309,6 @@ def test_step2_drafts_kinds_and_backfilled_talks(built_site: Path) -> None:
         "2026-05-04-senior-dev-hpc-workflows",
         "2026-07-20-scaling-python-hpc-uv-lustre",
         "2026-09-22-pragmatic-scientist-audit-climate-workflows",
-        "2026-09-24-openifs-mass-conservation-stochastic-rounding",
         "2026-06-15-neural-surrogates-shallow-water-equations",
     ]
     forbidden_slugs = [*drafted_slugs, "senior-dev-hpc-workflows"]
