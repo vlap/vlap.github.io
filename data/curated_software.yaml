@@ -17,7 +17,6 @@
 - name: "Prediction Data Workflow"
   description: "Preprocessing and interpolation of EN4, ERA5 and ORAS5 data for climate predictions."
   url: "https://github.com/vlap/prediction-data-workflow"
-  license: "Apache-2.0"
   ecosystem: "BSC Earth Sciences"
   tags: ["Python", "CDO", "Data Engineering", "Predictions"]
   featured: true
@@ -33,7 +32,6 @@
 - name: "baro_tides_fd"
   description: "Global finite-difference solver for barotropic ocean tides (Fortran)."
   url: "https://github.com/vlap/baro_tides_fd"
-  license: "MIT"
   ecosystem: "Geophysical Fluid Dynamics"
   tags: ["Fortran", "Numerical Modeling", "Fluid Dynamics", "Tides"]
   featured: true
@@ -41,7 +39,6 @@
 - name: "internal_tides_fd"
   description: "Global solver for barotropic and internal tides with vertical mode decomposition (Fortran)."
   url: "https://github.com/vlap/internal_tides_fd"
-  license: "MIT"
   ecosystem: "Geophysical Fluid Dynamics"
   tags: ["Fortran", "Internal Tides", "Geophysical Flows", "Eigenvalue Solvers"]
   featured: true
