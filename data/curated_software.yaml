@@ -1,7 +1,7 @@
 - name: "Climate Commons (cvc-commons)"
   description: "Shared workflow tasks and preprocessing scripts for climate computing at BSC, with schema checks and CI."
   url: "https://github.com/vlap/cvc-commons"
-  license: "MIT"
+  license: "Apache-2.0"
   ecosystem: "BSC / Climate Computing"
   tags: ["Deterministic CI", "Python", "Bash", "Schemas", "AI Adoption"]
   featured: true
