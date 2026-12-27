@@ -11,7 +11,7 @@ Operating rules, voice, IA, and workflows for `vlap.github.io`.
 ## Editorial Voice
 
 - Write Chronicle and essay prose in a conversational, peer-to-peer lab-notebook voice.
-- Ban corporate buzzwords: never write *"leading technical coordination at the intersection of..."*, *"pioneering schemas"*, or *"spearheading digital transformation"*.
+- Name the concrete work and its result (the code, the run, the number) in plain words, not in corporate framing.
 - Ground claims in KaTeX math, benchmarks, telemetry, `OpenIFS CY48R1.1`, `EC-Earth4`, `NEMO/PISCES`, `MareNostrum 5`.
 - State the mission directly: model complexity slowed progress; AI tools and automated verification make climate prediction affordable again.
 

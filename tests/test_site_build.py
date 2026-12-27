@@ -870,7 +870,7 @@ def test_m5_agents_md_ia_and_core_rules() -> None:
     ):
         assert required in agents_text, f"AGENTS.md missing required reference/rule: {required}"
 
-    assert "buzzword" in agents_text.lower(), "AGENTS.md missing anti-buzzword editorial voice rule"
+    assert "not in corporate framing" in agents_text, "AGENTS.md missing the plain-words editorial voice rule"
 
     for obsolete in (
         "5 Core Pillars",
